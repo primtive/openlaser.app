@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { Popover } from 'bits-ui';
   import SquircleDashed from '@lucide/svelte/icons/squircle-dashed';
   import NumberField from '$lib/ui/NumberField.svelte';
@@ -28,7 +29,7 @@
 <Popover.Root bind:open={ui.outlineOpen}>
   <Popover.Trigger
     class="icon-btn tool"
-    aria-label={count ? `Outline (${formatCombo('O')})` : 'Outline: select objects first'}
+    aria-label={count ? `Outline (${formatCombo('O')})` : T('Outline: select objects first')}
     aria-pressed={ui.outlineOpen}
     disabled={disabled || count === 0}
     data-testid="tool-outline"
@@ -45,12 +46,12 @@
       data-testid="outline-menu"
     >
       <div class="head">
-        <h3>Outline</h3>
-        <span class="muted">{count} {count === 1 ? 'object' : 'objects'}</span>
+        <h3>{T('Outline')}</h3>
+        <span class="muted">{count} {count === 1 ? T('object') : T('objects')}</span>
       </div>
       <NumberField
-        label="Offset"
-        hint="Gap between the objects and the outline. Negative draws it inside"
+        label={T('Offset')}
+        hint={T('Gap between the objects and the outline. Negative draws it inside')}
         unit="mm"
         decimals={2}
         step={0.5}
@@ -62,35 +63,35 @@
         onchange={(v) => (ui.outline = { ...ui.outline, offset: v })}
         testid="outline-offset"
       />
-      <div class="segmented" role="group" aria-label="Corners">
+      <div class="segmented" role="group" aria-label={T('Corners')}>
         <button
           type="button"
           aria-pressed={ui.outline.corners === 'round'}
-          title="Rounded corners"
-          onclick={() => (ui.outline = { ...ui.outline, corners: 'round' })}>Round</button
+          title={T('Rounded corners')}
+          onclick={() => (ui.outline = { ...ui.outline, corners: 'round' })}>{T('Round')}</button
         >
         <button
           type="button"
           aria-pressed={ui.outline.corners === 'miter'}
-          title="Pointed corners"
-          onclick={() => (ui.outline = { ...ui.outline, corners: 'miter' })}>Sharp</button
+          title={T('Pointed corners')}
+          onclick={() => (ui.outline = { ...ui.outline, corners: 'miter' })}>{T('Sharp')}</button
         >
       </div>
       <Toggle
-        label="Outer edge only"
-        hint="One outline around everything, with holes dropped. For sticker cuts and blanks"
+        label={T('Outer edge only')}
+        hint={T('One outline around everything, with holes dropped. For sticker cuts and blanks')}
         checked={ui.outline.outerOnly}
         onchange={(v) => (ui.outline = { ...ui.outline, outerOnly: v })}
         testid="outline-outer"
       />
       <div class="actions">
-        <button type="button" class="btn" onclick={() => (ui.outlineOpen = false)}>Cancel</button>
+        <button type="button" class="btn" onclick={() => (ui.outlineOpen = false)}>{T('Cancel')}</button>
         <button
           type="button"
           class="btn start"
           disabled={!canvas.outlinePreview?.length}
           onclick={apply}
-          data-testid="outline-apply">Add outline</button
+          data-testid="outline-apply">{T('Add outline')}</button
         >
       </div>
     </Popover.Content>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { Popover } from 'bits-ui';
   import { LAYER_PALETTE } from 'libopenlaser/project';
 
@@ -22,7 +23,7 @@
 </script>
 
 <Popover.Root bind:open onOpenChange={(o) => o && (hex = color)}>
-  <Popover.Trigger class="swatch" style="background: {color}" aria-label="{label} color" title="Color" />
+  <Popover.Trigger class="swatch" style="background: {color}" aria-label="{label} color" title={T('Color')} />
   <Popover.Portal>
     <Popover.Content class="ol-menu swatches" sideOffset={6} align="start">
       <div class="grid">
@@ -43,7 +44,7 @@
       </div>
       <input
         class="input mono hex"
-        aria-label="Hex color"
+        aria-label={T('Hex color')}
         bind:value={hex}
         onkeydown={(e) => e.key === 'Enter' && commitHex()}
         onblur={commitHex}

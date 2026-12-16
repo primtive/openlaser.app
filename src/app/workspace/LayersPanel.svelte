@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import SectionToggle from './SectionToggle.svelte';
   import { sections } from '../state/sections.svelte';
   import { DropdownMenu } from 'bits-ui';
@@ -56,15 +57,15 @@
   ];
 </script>
 
-<section class="layers" aria-label="Layers">
+<section class="layers" aria-label={T('Layers')}>
   <div class="head">
-    <SectionToggle id="layers">Layers</SectionToggle>
-    <span class="hint">Order = run order</span>
+    <SectionToggle id="layers">{T('Layers')}</SectionToggle>
+    <span class="hint">{T('Order = run order')}</span>
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         class="icon-btn sm"
-        aria-label="Add layer"
-        title="Add layer"
+        aria-label={T('Add layer')}
+        title={T('Add layer')}
         data-testid="new-layer"><Plus size={16} /></DropdownMenu.Trigger
       >
       <DropdownMenu.Portal>
@@ -81,12 +82,12 @@
 
   {#if sections.isOpen('layers')}
     {#if layers.length === 0}
-      <p class="empty">Draw, import, or press + to add a layer.</p>
+      <p class="empty">{T('Draw, import, or press + to add a layer.')}</p>
     {:else}
       <ul
         class="rows"
         role="tree"
-        aria-label="Layers in run order"
+        aria-label={T('Layers in run order')}
         ondragover={(e) => e.preventDefault()}
         ondrop={drop}
         {onkeydown}

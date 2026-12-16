@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import Eye from '@lucide/svelte/icons/eye';
   import EyeOff from '@lucide/svelte/icons/eye-off';
   import Image from '@lucide/svelte/icons/image';
@@ -58,18 +59,18 @@
       class="warn"
       role="img"
       aria-label={object.kind === 'image'
-        ? 'Skipped: needs an image layer'
-        : 'Skipped: needs a line or fill layer'}
+        ? T('Skipped: needs an image layer')
+        : T('Skipped: needs a line or fill layer')}
       title={object.kind === 'image'
-        ? 'Skipped: needs an image layer'
-        : 'Skipped: needs a line or fill layer'}><TriangleAlert size={13} /></span
+        ? T('Skipped: needs an image layer')
+        : T('Skipped: needs a line or fill layer')}><TriangleAlert size={13} /></span
     >
   {/if}
   <button
     type="button"
     class="icon-btn sm eye"
-    aria-label={object.visible ? `Hide ${object.name}` : `Show ${object.name}`}
-    title={object.visible ? 'Hide' : 'Show'}
+    aria-label={object.visible ? `${T('Hide')} ${object.name}` : `${T('Show')} ${object.name}`}
+    title={object.visible ? T('Hide') : T('Show')}
     onclick={(e) => {
       e.stopPropagation();
       const id = object.id;

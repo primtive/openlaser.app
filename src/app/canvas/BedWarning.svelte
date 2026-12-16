@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { bringOnBed, outsideBed } from 'libopenlaser/project';
   import { editor } from '../state/editor.svelte';
@@ -25,10 +26,14 @@
 {#if editor.view === 'design' && outside.length}
   <div class="bed-warning" role="status" data-testid="bed-warning">
     <TriangleAlert size={15} />
-    <span>{outside.length === 1 ? '1 object is' : `${outside.length} objects are`} outside the work area</span
+    <span
+      >{outside.length === 1 ? '1 object is' : `${outside.length} objects are`}
+      {T('outside the work area')}</span
     >
-    <button type="button" class="btn small" onclick={show} data-testid="bed-warning-show">Show</button>
-    <button type="button" class="btn small" onclick={bringIn} data-testid="bed-warning-fit">Move in</button>
+    <button type="button" class="btn small" onclick={show} data-testid="bed-warning-show">{T('Show')}</button>
+    <button type="button" class="btn small" onclick={bringIn} data-testid="bed-warning-fit"
+      >{T('Move in')}</button
+    >
   </div>
 {/if}
 

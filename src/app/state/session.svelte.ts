@@ -1,40 +1,16 @@
 import { deserializeProject, serializeProject, type Id, type Project } from 'libopenlaser/project';
 import { getSetting, loadLocalProject, saveProjectLocally, setSetting } from '$lib/storage/db';
+import { tr } from '$lib/i18n';
+import { confirm } from '$lib/ui/confirm.svelte';
+import { preview } from './preview.svelte';
 import { reportError } from '$lib/ui/errors';
 import { account } from '../engraving/account.svelte';
 import { api, readFile, upload, type CloudProject } from '../engraving/api';
 import { cardDimensions } from '../engraving/card';
-import { projectThumbnail } from '../lib/thumbnail';
+import { projectThumbnail, renderThumbnail } from '../lib/thumbnail';
 import { editor } from './editor.svelte';
 
 export const AUTOSAVE_DELAY_MS = 2000;
-
-async function pngThumbnail(project: Project) {
-  const { width, height } = cardDimensions(project);
-  const svg = projectThumbnail(project, {
-    bedWidth: width,
-    bedHeight: height,
-    originCorner: project.designCorner ?? 'bl',
-  });
-  const image = new Image();
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  try {
-    image.src = url;
-    await image.decode();
-    const thumbnail = document.createElement('canvas');
-    thumbnail.width = Math.round((240 * width) / Math.max(width, height));
-    thumbnail.height = Math.round((240 * height) / Math.max(width, height));
-    thumbnail.getContext('2d')!.drawImage(image, 0, 0, thumbnail.width, thumbnail.height);
-    return await new Promise<Blob>((resolve, reject) =>
-      thumbnail.toBlob(
-        (value) => (value ? resolve(value) : reject(new Error('Thumbnail unavailable'))),
-        'image/png',
-      ),
-    );
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 class Session {
   autosave = $state<'idle' | 'pending' | 'saved' | 'error'>('idle');
@@ -66,7 +42,16 @@ class Session {
         await this.writeDraft(project);
         let previous = this.cloudByProject.get(project.id);
         if (previous && previous.owner_id !== userId) {
-          if (!window.confirm('Сохранить изменения в своей копии проекта?')) {
+          if (
+            !(await confirm({
+              title: tr('Save a copy?', 'Сохранить копию?'),
+              message: tr(
+                'The original belongs to another author. Save your edits in a new project.',
+                'Оригинал принадлежит другому автору. Изменения можно сохранить в новом проекте.',
+              ),
+              confirmLabel: tr('Save copy', 'Сохранить копию'),
+            }))
+          ) {
             if (editor.project?.id === project.id) await this.openCloud(previous, false);
             return;
           }
@@ -76,7 +61,9 @@ class Session {
         const bytes = await serializeProject(project);
         const [asset_id, thumbnail_id, ...images] = await Promise.all([
           upload(new Blob([bytes as BlobPart])),
-          pngThumbnail(project).then(upload),
+          renderThumbnail(project)
+            .then(upload)
+            .catch(() => null),
           ...Object.values(project.assets).map(({ data }) => {
             let pending = this.images.get(data);
             if (!pending) {
@@ -97,7 +84,7 @@ class Session {
             asset_id,
             thumbnail_id,
             images,
-            settings: project.card ?? {},
+            settings: { ...project.card, thumbnail_version: thumbnail_id ? 2 : 0 },
             revision: previous?.revision ?? 0,
           },
         );
@@ -118,7 +105,8 @@ class Session {
     return this.chain;
   }
 
-  async openCloud(row: CloudProject, savePrevious = true) {
+  async openCloud(source: CloudProject, savePrevious = true) {
+    const row = $state.snapshot(source);
     if (savePrevious) await this.flush();
     const project = {
       ...(await deserializeProject(await readFile(row.asset_id))),
@@ -128,9 +116,16 @@ class Session {
     this.cloud = row;
     this.cloudByProject.set(project.id, row);
     this.markSaved(project);
-    await setSetting(`project:${account.user?.id}:${project.id}`, row);
+    preview.reset();
     editor.open(project);
-    await this.writeDraft(project);
+    const userId = account.user?.id;
+    if (!userId) return;
+    try {
+      await setSetting(`project:${userId}:${project.id}`, row);
+      await this.writeDraft(project);
+    } catch (error) {
+      reportError(error, 'Local draft');
+    }
   }
 
   private async writeDraft(project: Project) {
@@ -161,7 +156,7 @@ class Session {
     const row = await getSetting<CloudProject>(`project:${userId}:${id}`);
     this.cloud = row ?? null;
     if (row) this.cloudByProject.set(id, row);
-    const draft = await loadLocalProject(`${userId}:${id}`) ?? await loadLocalProject(id);
+    const draft = (await loadLocalProject(`${userId}:${id}`)) ?? (await loadLocalProject(id));
     const project = draft ? { ...draft, id } : undefined;
     if (project && row && project.updatedAt <= row.modified) this.markSaved(project);
     return project;

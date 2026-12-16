@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { tick } from 'svelte';
   import { cssFamilyFor, findFont } from 'libopenlaser/fonts';
   import { ensureFont } from 'libopenlaser/fonts';
@@ -92,7 +93,7 @@
     value={object.text}
     spellcheck="false"
     rows={1}
-    aria-label="Edit text"
+    aria-label={T('Edit text')}
     data-testid="text-edit"
     style:transform="{box.transform} translateY({box.shiftPx}px)"
     style:font-family="{families}, var(--ol-font)"

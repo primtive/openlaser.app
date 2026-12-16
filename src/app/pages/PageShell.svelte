@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import type { Snippet } from 'svelte';
   import Logo from '$lib/ui/Logo.svelte';
@@ -12,7 +13,7 @@
 <div class="page" data-testid="page-{title.toLowerCase()}">
   <header>
     <button type="button" class="btn ghost" onclick={() => route.go('app')}
-      ><ArrowLeft size={16} />Back</button
+      ><ArrowLeft size={16} />{T('Back')}</button
     >
     <Logo size={28} />
     <span class="spacer"></span>
@@ -21,7 +22,7 @@
       href={REPO_URL}
       target="_blank"
       rel="noopener"
-      aria-label="openlaser on GitHub"
+      aria-label={T('openlaser on GitHub')}
       title="GitHub"><GithubMark /></a
     >
   </header>

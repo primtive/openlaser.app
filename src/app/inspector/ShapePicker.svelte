@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import Search from '@lucide/svelte/icons/search';
   import { SHAPES, SHAPE_GROUPS, type ShapeKind } from 'libopenlaser/shapes';
   import ShapeGlyph from './ShapeGlyph.svelte';
@@ -11,7 +12,8 @@
       group,
       items: SHAPES.filter(
         (s) =>
-          s.group === group && (!query.trim() || s.label.toLowerCase().includes(query.trim().toLowerCase())),
+          s.group === group &&
+          (!query.trim() || T(s.label).toLowerCase().includes(query.trim().toLowerCase())),
       ),
     })).filter((g) => g.items.length),
   );
@@ -23,8 +25,8 @@
     <!-- svelte-ignore a11y_autofocus -->
     <input
       autofocus
-      placeholder="Search {SHAPES.length} shapes"
-      aria-label="Search shapes"
+      placeholder={T('Search shapes')}
+      aria-label={T('Search shapes')}
       bind:value={query}
       onkeydown={(e) => {
         if (e.key !== 'Enter' || !groups[0]) return;
@@ -35,9 +37,9 @@
       data-testid="shape-search"
     />
   </label>
-  <div class="scroll" role="listbox" aria-label="Shapes">
+  <div class="scroll" role="listbox" aria-label={T('Shapes')}>
     {#each groups as g (g.group)}
-      <div class="group">{g.group}</div>
+      <div class="group">{T(g.group)}</div>
       <div class="grid">
         {#each g.items as s (s.kind)}
           <button
@@ -49,12 +51,12 @@
             data-shape={s.kind}
           >
             <ShapeGlyph kind={s.kind} size={24} />
-            <span>{s.label}</span>
+            <span>{T(s.label)}</span>
           </button>
         {/each}
       </div>
     {:else}
-      <p class="none">No shapes match.</p>
+      <p class="none">{T('No shapes match.')}</p>
     {/each}
   </div>
 </div>

@@ -27,7 +27,7 @@
         <ErrorBoundary name="Selection bar" compact><SelectionBar /></ErrorBoundary>
         <ErrorBoundary name="Canvas"><CanvasView /></ErrorBoundary>
       {:else}
-        <ErrorBoundary name="Preview"><JobPreview mode={editor.view} /></ErrorBoundary>
+        <ErrorBoundary name="Preview"><JobPreview /></ErrorBoundary>
       {/if}
     </main>
     <aside class="side">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import SectionToggle from '../workspace/SectionToggle.svelte';
   import { sections } from '../state/sections.svelte';
   import NumberField from '$lib/ui/NumberField.svelte';
@@ -34,9 +35,9 @@
 </script>
 
 {#if def && kind}
-  <section class="shape" aria-label="Shape" data-testid="shape-inspector">
+  <section class="shape" aria-label={T('Shape')} data-testid="shape-inspector">
     <div class="head">
-      <SectionToggle id="inspector">{def.label}</SectionToggle>
+      <SectionToggle id="inspector">{T(def.label)}</SectionToggle>
       <ShapeGlyph {kind} size={16} />
     </div>
     {#if def.params.length && sections.isOpen('inspector')}
@@ -44,13 +45,13 @@
         {#each def.params as p (p.key)}
           {#if p.type === 'bool'}
             <Toggle
-              label={p.label}
+              label={T(p.label)}
               checked={object.shape.params[p.key] === true}
               onchange={(c) => set(p, c, false)}
             />
           {:else if p.type === 'percent'}
             <NumberField
-              label={p.label}
+              label={T(p.label)}
               unit="%"
               decimals={0}
               value={shown(p)}
@@ -61,7 +62,7 @@
             />
           {:else if p.type === 'count'}
             <NumberField
-              label={p.label}
+              label={T(p.label)}
               value={shown(p)}
               min={p.min}
               max={p.max}
@@ -70,7 +71,7 @@
             />
           {:else}
             <NumberField
-              label={p.label}
+              label={T(p.label)}
               unit="°"
               value={shown(p)}
               min={p.min ?? -360}

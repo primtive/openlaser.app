@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { Popover } from 'bits-ui';
   import MousePointer2 from '@lucide/svelte/icons/mouse-pointer-2';
   import Hand from '@lucide/svelte/icons/hand';
@@ -42,7 +43,7 @@
   let pickerOpen = $state(false);
 </script>
 
-<nav class="rail" aria-label="Tools">
+<nav class="rail" aria-label={T('Tools')}>
   {#each tools as tool, i (i)}
     {#if tool === 'divider'}
       <div class="rule"></div>
@@ -50,7 +51,7 @@
       <button
         type="button"
         class="icon-btn tool"
-        aria-label="Image: SVG, DXF, PNG, JPEG, WebP, AVIF, BMP, GIF ({formatCombo('Mod+I')})"
+        aria-label="{T('Image')}: SVG, DXF, PNG, JPEG, WebP, AVIF, BMP, GIF ({formatCombo('Mod+I')})"
         disabled={!designing}
         onclick={() => actions.importArt()}
         data-testid="tool-image"><ImagePlus size={18} /></button
@@ -61,7 +62,7 @@
       <Popover.Root bind:open={pickerOpen}>
         <Popover.Trigger
           class="icon-btn tool"
-          aria-label="Shapes: {shapeDef(shapeKind).label} ({formatCombo('S')})"
+          aria-label="{T('Shapes')}: {T(shapeDef(shapeKind).label)} ({formatCombo('S')})"
           aria-pressed={editor.tool === 'shape'}
           disabled={!designing}
           onclick={() => (editor.tool = 'shape')}
@@ -86,7 +87,7 @@
       <button
         type="button"
         class="icon-btn tool"
-        aria-label="{tool.label} ({formatCombo(tool.key)})"
+        aria-label="{T(tool.label)} ({formatCombo(tool.key)})"
         aria-pressed={editor.tool === tool.id}
         disabled={tool.design && !designing}
         onclick={() => (editor.tool = tool.id)}

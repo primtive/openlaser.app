@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import SectionToggle from '../workspace/SectionToggle.svelte';
   import { sections } from '../state/sections.svelte';
   import AlignStart from '@lucide/svelte/icons/text-align-start';
@@ -41,13 +42,13 @@
   }
 </script>
 
-<section class="text" aria-label="Text" data-testid="text-inspector">
+<section class="text" aria-label={T('Text')} data-testid="text-inspector">
   <div class="head">
-    <SectionToggle id="inspector">Text</SectionToggle>
+    <SectionToggle id="inspector">{T('Text')}</SectionToggle>
     {#if textOutlines.pending.has(object.id)}<LoaderCircle
         size={14}
         class="spin"
-        aria-label="Loading font"
+        aria-label={T('Loading font')}
       />{/if}
   </div>
   {#if sections.isOpen('inspector')}
@@ -55,7 +56,7 @@
       class="input content"
       rows={Math.min(6, Math.max(2, object.text.split('\n').length))}
       value={object.text}
-      aria-label="Text"
+      aria-label={T('Text')}
       spellcheck="false"
       oninput={(e) =>
         textOutlines.update(object.id, { text: e.currentTarget.value }, { live: true, field: 'text' })}
@@ -71,7 +72,7 @@
     <div class="row">
       <select
         class="input weight"
-        aria-label="Weight"
+        aria-label={T('Weight')}
         value={nearestWeight(weights, object.fontWeight)}
         onchange={(e) => textOutlines.update(object.id, { fontWeight: Number(e.currentTarget.value) })}
       >
@@ -80,19 +81,19 @@
       <button
         type="button"
         class="icon-btn"
-        aria-label="Italic"
+        aria-label={T('Italic')}
         aria-pressed={object.italic}
         disabled={!canItalic}
         onclick={() => textOutlines.update(object.id, { italic: !object.italic })}
         ><Italic size={16} /></button
       >
-      <div class="segmented align" role="group" aria-label="Alignment">
+      <div class="segmented align" role="group" aria-label={T('Alignment')}>
         {#each ALIGNS as a (a.id)}
           <button
             type="button"
             aria-pressed={object.align === a.id}
-            aria-label={a.label}
-            title={a.label}
+            aria-label={T(a.label)}
+            title={T(a.label)}
             onclick={() => textOutlines.update(object.id, { align: a.id })}
           >
             <a.icon size={15} />
@@ -102,7 +103,7 @@
     </div>
     <div class="grid">
       <NumberField
-        label="Size"
+        label={T('Size')}
         unit="mm"
         decimals={1}
         step={0.5}
@@ -113,7 +114,7 @@
         testid="text-size"
       />
       <NumberField
-        label="Line height"
+        label={T('Line height')}
         unit="×"
         decimals={2}
         step={0.05}
@@ -123,7 +124,7 @@
         onchange={(v, live) => textOutlines.update(object.id, { lineHeight: v }, { live, field: 'leading' })}
       />
       <NumberField
-        label="Letter spacing"
+        label={T('Letter spacing')}
         unit="‰"
         step={5}
         min={-500}

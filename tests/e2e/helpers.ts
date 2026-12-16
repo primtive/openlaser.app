@@ -39,7 +39,7 @@ export async function dragOnCanvas(page: Page, from: [number, number], to: [numb
 /** Counts marked pixels in the prepared PNG. */
 export async function previewMarks(page: Page): Promise<number> {
   await page.getByTestId('view-preview').click();
-  const preview = page.getByAltText('Имитация гравировки на карточке');
+  const preview = page.getByAltText('Engraving preview on the card');
   await expect(preview).toBeVisible();
   return preview.evaluate(async (node: HTMLImageElement) => {
     await node.decode();

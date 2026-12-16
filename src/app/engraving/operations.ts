@@ -1,4 +1,5 @@
 import {
+  DEFAULT_IMAGE_SETTINGS,
   layerJobObjects,
   layerToolpath,
   objectBounds,
@@ -46,7 +47,7 @@ export function clipSegment(x: number, y: number, x2: number, y2: number, width:
 }
 
 export function prepareOperations(project: Project, assets: Map<string, RasterSource>) {
-  const { width, height, frequency } = cardDimensions(project);
+  const { width, height, frequency, dpi } = cardDimensions(project);
   const corner = project.designCorner ?? 'bl';
   const operations: Operation[] = [];
   const warnings = new Set<string>();
@@ -62,7 +63,11 @@ export function prepareOperations(project: Project, assets: Map<string, RasterSo
       warnings.add('Objects outside the card are clipped.');
     if (objects.some((o) => (o.kind === 'image') !== (layer.mode === 'image')))
       warnings.add(`Incompatible objects on “${layer.name}” are skipped.`);
-    const { toolpath, warnings: layerWarnings } = layerToolpath(layer, objects, {
+    const effectiveLayer =
+      layer.mode === 'image'
+        ? { ...layer, image: { ...DEFAULT_IMAGE_SETTINGS, ...layer.image, dpi } }
+        : layer;
+    const { toolpath, warnings: layerWarnings } = layerToolpath(effectiveLayer, objects, {
       assets,
       tolerance: 0.01,
       optimizeOrder: project.jobSettings.optimizeOrder,

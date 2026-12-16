@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { Popover } from 'bits-ui';
   import Search from '@lucide/svelte/icons/search';
   import Check from '@lucide/svelte/icons/check';
@@ -96,7 +97,7 @@
 </script>
 
 <Popover.Root {open} {onOpenChange}>
-  <Popover.Trigger class="font-trigger" aria-label="Font: {value}" data-testid="font-picker">
+  <Popover.Trigger class="font-trigger" aria-label="{T('Font')}: {value}" data-testid="font-picker">
     <span class="font-name" style="font-family: '{value}', var(--ol-font)">{value}</span>
     <span class="cat mono">{current ? label(current) : ''}</span>
     <ChevronDown size={14} />
@@ -109,9 +110,9 @@
         <input
           autofocus
           placeholder={all.length > 10
-            ? `Search ${all.length.toLocaleString('en-US')} fonts`
-            : 'Search fonts'}
-          aria-label="Search fonts"
+            ? `Search ${all.length.toLocaleString(T('en-US'))} fonts`
+            : T('Search fonts')}
+          aria-label={T('Search fonts')}
           bind:value={query}
           oninput={() => listEl && (listEl.scrollTop = 0)}
           onkeydown={(e) => {
@@ -123,13 +124,13 @@
           data-testid="font-search"
         />
       </label>
-      <div class="chips" role="group" aria-label="Font category">
+      <div class="chips" role="group" aria-label={T('Font category')}>
         {#if script}
           <button
             type="button"
             class="chip"
             aria-pressed={scriptOnly}
-            title="Fonts that have these letters"
+            title={T('Fonts that have these letters')}
             onclick={() => (scriptOnly = !scriptOnly)}
             data-testid="font-script">{SCRIPT_LABELS[script] ?? script}</button
           >
@@ -139,7 +140,7 @@
             type="button"
             class="chip"
             aria-pressed={category === c.id}
-            onclick={() => (category = c.id)}>{c.label}</button
+            onclick={() => (category = c.id)}>{T(c.label)}</button
           >
         {/each}
       </div>
@@ -149,7 +150,7 @@
         style="height: {VIEW}px"
         onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)}
         role="listbox"
-        aria-label="Fonts"
+        aria-label={T('Fonts')}
       >
         {#if results.length}
           <div style="height: {results.length * ROW}px; position: relative">
@@ -173,7 +174,7 @@
                   type="button"
                   class="icon-btn sm remove"
                   style="top: {(first + i) * ROW + 5}px"
-                  aria-label="Remove {f.family}"
+                  aria-label="{T('Remove')} {f.family}"
                   onclick={() => void fonts.remove(f.family)}><X size={13} /></button
                 >
               {/if}
@@ -183,36 +184,37 @@
           <div class="empty" data-testid="system-fonts">
             {#if fonts.system === 'unsupported'}
               <p>
-                This browser keeps installed fonts private. Chrome and Edge can list them, or upload the font
-                file.
+                {T(
+                  'This browser keeps installed fonts private. Chrome and Edge can list them, or upload the font file.',
+                )}
               </p>
             {:else if fonts.system === 'denied'}
-              <p>Font access is blocked. Allow “Fonts” in this site’s settings, then try again.</p>
+              <p>{T('Font access is blocked. Allow “Fonts” in this site’s settings, then try again.')}</p>
               <button type="button" class="btn small" onclick={() => void fonts.loadSystem()}
-                ><HardDrive size={14} />Try again</button
+                ><HardDrive size={14} />{T('Try again')}</button
               >
             {:else if fonts.system === 'loading'}
-              <p>Reading installed fonts…</p>
+              <p>{T('Reading installed fonts…')}</p>
             {:else}
-              <p>Use fonts installed on this computer.</p>
+              <p>{T('Use fonts installed on this computer.')}</p>
               <button
                 type="button"
                 class="btn small"
                 onclick={() => void fonts.loadSystem()}
-                data-testid="system-fonts-load"><HardDrive size={14} />Show installed fonts</button
+                data-testid="system-fonts-load"><HardDrive size={14} />{T('Show installed fonts')}</button
               >
             {/if}
           </div>
         {:else if category === 'uploaded' && !query}
           <div class="empty">
-            <p>Add TTF, OTF or WOFF files. They stay in this browser for next time.</p>
+            <p>{T('Add TTF, OTF or WOFF files. They stay in this browser for next time.')}</p>
           </div>
         {:else}
-          <p class="none">No fonts match.</p>
+          <p class="none">{T('No fonts match.')}</p>
         {/if}
       </div>
       <button type="button" class="btn upload" onclick={() => void upload()} data-testid="font-upload"
-        ><Upload size={14} />Upload font</button
+        ><Upload size={14} />{T('Upload font')}</button
       >
     </Popover.Content>
   </Popover.Portal>

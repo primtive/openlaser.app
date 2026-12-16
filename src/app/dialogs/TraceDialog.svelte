@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T, tr } from '$lib/i18n';
   import Wand from '@lucide/svelte/icons/wand-sparkles';
   import Shapes from '@lucide/svelte/icons/shapes';
   import Spline from '@lucide/svelte/icons/spline';
@@ -141,7 +142,10 @@
 
   const summary = $derived(
     result
-      ? `${result.layers.length} ${result.layers.length === 1 ? 'color' : 'colors'} · ${result.nodes.toLocaleString('en-US')} nodes`
+      ? tr(
+          `${result.layers.length} ${result.layers.length === 1 ? 'color' : 'colors'} · ${result.nodes.toLocaleString('en-US')} nodes`,
+          `Цветов: ${result.layers.length} · узлов: ${result.nodes.toLocaleString('ru-RU')}`,
+        )
       : '',
   );
 
@@ -152,18 +156,18 @@
   ] as const;
 </script>
 
-<Dialog bind:open title="Trace image" width={900} onclose={close} testid="trace-dialog">
+<Dialog bind:open title={T('Trace image')} width={900} onclose={close} testid="trace-dialog">
   <div class="layout">
     <div class="stage">
       <TracePreview {pixels} {result} {view} />
-      <div class="views" role="radiogroup" aria-label="Preview">
+      <div class="views" role="radiogroup" aria-label={T('Preview')}>
         {#each VIEWS as v (v.id)}
           <button
             type="button"
             class="icon-btn"
             role="radio"
             aria-checked={view === v.id}
-            aria-label={v.label}
+            aria-label={T(v.label)}
             onclick={() => (view = v.id)}
           >
             <v.icon size={16} />
@@ -172,9 +176,9 @@
       </div>
       <div class="status mono">
         {#if !pixels}
-          <LoaderCircle size={13} class="spin" />Reading image…
+          <LoaderCircle size={13} class="spin" />{T('Reading image…')}
         {:else if progress !== null}
-          <LoaderCircle size={13} class="spin" />Tracing {Math.round(progress * 100)}%
+          <LoaderCircle size={13} class="spin" />{T('Tracing')} {Math.round(progress * 100)}%
         {:else if result}
           {summary}
         {/if}
@@ -182,7 +186,7 @@
     </div>
 
     <div class="controls">
-      <div class="presets" role="radiogroup" aria-label="Presets">
+      <div class="presets" role="radiogroup" aria-label={T('Presets')}>
         {#each TRACE_PRESETS as p (p.id)}
           <button
             type="button"
@@ -190,37 +194,37 @@
             role="radio"
             aria-checked={preset === p.id}
             onclick={() => usePreset(p.id)}
-            data-testid="trace-preset-{p.id}">{p.label}</button
+            data-testid="trace-preset-{p.id}">{T(p.label)}</button
           >
         {/each}
       </div>
 
-      <div class="segmented" role="group" aria-label="Mode">
+      <div class="segmented" role="group" aria-label={T('Mode')}>
         <button
           type="button"
           aria-pressed={options.mode === 'color'}
-          title="One layer per color"
-          onclick={() => set('mode', 'color')}>Color</button
+          title={T('One layer per color')}
+          onclick={() => set('mode', 'color')}>{T('Color')}</button
         >
         <button
           type="button"
           aria-pressed={options.mode === 'gray'}
-          title="One layer per shade of gray"
-          onclick={() => set('mode', 'gray')}>Gray</button
+          title={T('One layer per shade of gray')}
+          onclick={() => set('mode', 'gray')}>{T('Gray')}</button
         >
         <button
           type="button"
           aria-pressed={options.mode === 'bw'}
-          title="One layer: everything darker than the threshold"
-          onclick={() => set('mode', 'bw')}>B&amp;W</button
+          title={T('One layer: everything darker than the threshold')}
+          onclick={() => set('mode', 'bw')}>{T('B&W')}</button
         >
       </div>
 
       <div class="grid">
         {#if options.mode === 'bw'}
           <NumberField
-            label="Threshold"
-            hint="Gray level that splits dark from light, 0 to 255"
+            label={T('Threshold')}
+            hint={T('Gray level that splits dark from light, 0 to 255')}
             value={autoThreshold ? 128 : options.threshold}
             min={0}
             max={255}
@@ -229,24 +233,24 @@
           />
           <div class="auto">
             <Toggle
-              label="Auto threshold"
-              hint="Picks the threshold from the image's own tones"
+              label={T('Auto threshold')}
+              hint={T("Picks the threshold from the image's own tones")}
               checked={autoThreshold}
               onchange={(c) => (autoThreshold = c)}
             />
           </div>
         {:else}
           <NumberField
-            label="Colors"
-            hint="How many colors the image is reduced to. Each becomes a layer"
+            label={T('Colors')}
+            hint={T('How many colors the image is reduced to. Each becomes a layer')}
             value={options.colors}
             min={2}
             max={64}
             onchange={(v) => set('colors', v)}
           />
           <NumberField
-            label="Denoise"
-            hint="Blurs grain away before tracing, in pixels"
+            label={T('Denoise')}
+            hint={T('Blurs grain away before tracing, in pixels')}
             unit="px"
             value={options.denoise}
             min={0}
@@ -255,24 +259,24 @@
           />
         {/if}
         <NumberField
-          label="Smoothness"
-          hint="How much the traced curves are smoothed. Higher drops small bumps"
+          label={T('Smoothness')}
+          hint={T('How much the traced curves are smoothed. Higher drops small bumps')}
           value={options.smoothness}
           min={0}
           max={100}
           onchange={(v) => set('smoothness', v)}
         />
         <NumberField
-          label="Corners"
-          hint="How readily a bend becomes a sharp corner. Higher keeps more corners"
+          label={T('Corners')}
+          hint={T('How readily a bend becomes a sharp corner. Higher keeps more corners')}
           value={options.corners}
           min={0}
           max={100}
           onchange={(v) => set('corners', v)}
         />
         <NumberField
-          label="Ignore specks under"
-          hint="Drops regions smaller than this many pixels"
+          label={T('Ignore specks under')}
+          hint={T('Drops regions smaller than this many pixels')}
           unit="px"
           value={options.speckle}
           min={0}
@@ -281,8 +285,8 @@
         />
         {#if options.mode === 'bw'}
           <NumberField
-            label="Denoise"
-            hint="Blurs grain away before tracing, in pixels"
+            label={T('Denoise')}
+            hint={T('Blurs grain away before tracing, in pixels')}
             unit="px"
             value={options.denoise}
             min={0}
@@ -294,40 +298,42 @@
 
       <div class="toggles">
         <Toggle
-          label="Drop background color"
-          hint="Leaves out the color along the image edges"
+          label={T('Drop background color')}
+          hint={T('Leaves out the color along the image edges')}
           checked={options.ignoreBackground}
           onchange={(c) => set('ignoreBackground', c)}
         />
         <Toggle
-          label="Stack layers (overlap burns twice)"
-          hint="Each color's shape also covers the colors under it, as in a print. Overlaps burn more than once"
+          label={T('Stack layers (overlap burns twice)')}
+          hint={T(
+            "Each color's shape also covers the colors under it, as in a print. Overlaps burn more than once",
+          )}
           checked={options.stacked}
           onchange={(c) => set('stacked', c)}
         />
       </div>
 
-      <h3>On the laser</h3>
-      <div class="segmented" role="group" aria-label="Layer mode">
+      <h3>{T('On the laser')}</h3>
+      <div class="segmented" role="group" aria-label={T('Layer mode')}>
         <button type="button" aria-pressed={layerMode === 'fill'} onclick={() => (layerMode = 'fill')}
-          >Engrave areas</button
+          >{T('Engrave areas')}</button
         >
         <button type="button" aria-pressed={layerMode === 'line'} onclick={() => (layerMode = 'line')}
-          >Cut outlines</button
+          >{T('Cut outlines')}</button
         >
       </div>
       <div class="toggles">
         {#if options.mode !== 'bw'}
           <Toggle
-            label="Darker colors burn harder"
-            hint="Sets each layer's power from how dark its color is"
+            label={T('Darker colors burn harder')}
+            hint={T("Sets each layer's power from how dark its color is")}
             checked={powerByShade}
             onchange={(c) => (powerByShade = c)}
           />
         {/if}
         <Toggle
-          label="Keep the image underneath"
-          hint="Keeps the photo, hidden, under the trace"
+          label={T('Keep the image underneath')}
+          hint={T('Keeps the photo, hidden, under the trace')}
           checked={keepImage}
           onchange={(c) => (keepImage = c)}
         />
@@ -335,13 +341,13 @@
     </div>
   </div>
   {#snippet footer()}
-    <button type="button" class="btn" onclick={close}>Cancel</button>
+    <button type="button" class="btn" onclick={close}>{T('Cancel')}</button>
     <button
       type="button"
       class="btn start"
       disabled={!result || progress !== null}
       onclick={apply}
-      data-testid="trace-apply"><Wand size={15} />Trace</button
+      data-testid="trace-apply"><Wand size={15} />{T('Trace')}</button
     >
   {/snippet}
 </Dialog>

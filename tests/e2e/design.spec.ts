@@ -58,16 +58,15 @@ test('imports a DXF in its units with layer colors', async ({ page }) => {
   await expect(page.getByTestId('status-bar')).toContainText('2 objects');
 });
 
-test('previews the job on the card and in the machine field', async ({ page }) => {
+test('previews the job with only Design and Preview tabs', async ({ page }) => {
   await newProject(page);
   await page.getByTestId('tool-ellipse').click();
   await dragOnCanvas(page, [0.4, 0.4], [0.6, 0.6]);
   await page.getByTestId('view-preview').click();
-  await expect(page.getByAltText('Имитация гравировки на карточке')).toBeVisible();
-  await page.getByRole('button', { name: 'Raster' }).click();
-  await expect(page.getByText('1720 × 1080 px')).toBeVisible();
-  await page.getByRole('button', { name: 'Machine', exact: true }).click();
-  await expect(page.getByAltText('Карточка по центру рабочего поля')).toBeVisible();
+  const raster = page.getByAltText('Engraving preview on the card');
+  await expect(raster).toBeVisible();
+  expect(await raster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(2031);
+  await expect(page.getByRole('group', { name: 'View' }).getByRole('button')).toHaveCount(2);
 });
 
 test('keyboard shortcuts stay out of text fields', async ({ page }) => {

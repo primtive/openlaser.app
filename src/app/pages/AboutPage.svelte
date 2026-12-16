@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import Bug from '@lucide/svelte/icons/bug';
   import Mail from '@lucide/svelte/icons/mail';
   import Logo from '$lib/ui/Logo.svelte';
@@ -18,30 +19,34 @@
   ];
 </script>
 
-<PageShell title="About">
+<PageShell title={T('About')}>
   <div class="hero">
-    <Logo size={56} />
+    <Logo size={56} wordmark={false} />
     <strong>InnoEngrave</strong>
     <p class="tagline">{APP_TAGLINE}</p>
-    <p class="mono muted">Version {APP_VERSION} · MIT license</p>
+    <p class="mono muted">{T('Version')} {APP_VERSION} · MIT license</p>
   </div>
 
   <div class="links">
-    <a class="btn" href={REPO_URL} target="_blank" rel="noopener"><GithubMark size={16} />Source code</a>
-    <a class="btn" href={ISSUES_URL} target="_blank" rel="noopener"><Bug size={16} />Report an issue</a>
+    <a class="btn" href={REPO_URL} target="_blank" rel="noopener"
+      ><GithubMark size={16} />{T('Source code')}</a
+    >
+    <a class="btn" href={ISSUES_URL} target="_blank" rel="noopener"><Bug size={16} />{T('Report an issue')}</a
+    >
     <a class="btn" href="mailto:{CONTACT_EMAIL}"><Mail size={16} />{CONTACT_EMAIL}</a>
   </div>
 
   <section>
-    <h2>How it works</h2>
+    <h2>{T('How it works')}</h2>
     <p>
-      InnoEngrave uses the MIT-licensed OpenLaser editor. Projects and the print queue are shared through your
-      local server.
+      {T(
+        'InnoEngrave uses the MIT-licensed OpenLaser editor. Projects and the print queue are shared through your local server.',
+      )}
     </p>
   </section>
 
   <section>
-    <h2>Built with</h2>
+    <h2>{T('Built with')}</h2>
     <ul class="credits">
       {#each credits as c (c.name)}
         <li>

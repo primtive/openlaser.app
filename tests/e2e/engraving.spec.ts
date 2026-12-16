@@ -1,31 +1,101 @@
 import { expect, test } from '@playwright/test';
-import { dragOnCanvas } from './helpers';
+import { dragOnCanvas, importFile, newProject, prepare } from './helpers';
 
-test('signs in by email, saves a portrait card and submits with the laser unavailable', async ({ page }) => {
+test('switches language, returns localized errors and remembers the preference', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Русский', exact: true }).click();
   const email = page.getByLabel('Электронная почта');
   await email.fill('missing@example.test');
   await page.getByRole('button', { name: 'Войти' }).click();
   await expect(page.getByRole('alert')).toContainText('Такой почты нет');
-  await email.fill('editor@example.test');
-  await page.getByRole('button', { name: 'Войти' }).click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('This email is not in QR Repeater');
+  await page.getByLabel('Email address').fill('editor@example.test');
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Test Engraver', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Preferences', exact: true }).click();
+  await page.getByRole('button', { name: 'Русский', exact: true }).click();
+  await page.getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Проекты', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await page.getByTestId('new-project').click();
-  await page.getByLabel('Размер карточки').selectOption('1');
+  await expect(page.getByTestId('view-design')).toHaveText('Макет');
+  await expect(page.getByTestId('view-preview')).toHaveText('Предпросмотр');
+  await page.getByTestId('tool-rect').click();
+  await dragOnCanvas(page, [0.4, 0.4], [0.55, 0.55]);
+  await expect(
+    page.getByRole('group', { name: 'Тип слоя' }).getByRole('button', { pressed: true }),
+  ).toHaveText('Контур');
+});
+
+test('opens an original project with a bitmap thumbnail and shows versions inside the editor', async ({
+  page,
+}) => {
+  await prepare(page);
+  await newProject(page);
+  await page.getByTestId('project-name').click();
+  await page.getByLabel('Project name').fill('Thumbnail regression');
+  await page.getByLabel('Project name').press('Enter');
+  await importFile(page, 'logo.png');
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await page.route('**/api/projects?*', async (route) => {
+    const response = await route.fetch();
+    const rows = await response.json();
+    // The library should recover a thumbnail for a project created before the redesign.
+    for (const row of rows)
+      if (row.name === 'Thumbnail regression') {
+        row.settings = {};
+        row.thumbnail_id = null;
+      }
+    await route.fulfill({ response, json: rows });
+  });
+  await page.getByRole('button', { name: 'Back to start' }).click();
+  await expect(page.getByRole('button', { name: 'Version history' })).toHaveCount(0);
+  const tile = page.locator('article').filter({ hasText: 'Thumbnail regression' });
+  const thumbnail = tile.locator('img');
+  await expect(thumbnail).toBeVisible();
+  expect(
+    await thumbnail.evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      const cv = document.createElement('canvas');
+      cv.width = image.naturalWidth;
+      cv.height = image.naturalHeight;
+      const ctx = cv.getContext('2d')!;
+      ctx.drawImage(image, 0, 0);
+      const rgba = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      return rgba.some((v, i) => i % 4 === 0 && v > 90);
+    }),
+  ).toBeTruthy();
+  await tile.locator('.artwork').click();
+  await expect(page.getByTestId('project-name')).toHaveText('Thumbnail regression');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Version history' }).click();
+  await expect(page.getByRole('dialog', { name: 'Version history' })).toContainText('Current');
+});
+
+test('reviews a portrait card, inspects the queue and follows a cancelled job into history', async ({
+  page,
+}) => {
+  await prepare(page);
+  await newProject(page);
+  await page.getByLabel('Card size').selectOption('1');
   await page.getByTestId('tool-rect').click();
   await dragOnCanvas(page, [0.4, 0.4], [0.55, 0.55]);
   await expect(page.getByTestId('status-bar')).toContainText('1 object');
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Печать', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('54 × 86');
-  await page.getByRole('button', { name: 'В очередь', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Очередь печати' })).toContainText('В очереди');
-  const job = page
-    .getByRole('dialog', { name: 'Очередь печати' })
-    .locator('article')
-    .filter({ hasText: '54 × 86' })
-    .last();
-  await expect(job.locator('img')).toBeVisible();
-  await job.getByRole('button', { name: 'Отменить' }).click();
-  await expect(job).toContainText('Отменено');
+  await page.getByRole('button', { name: 'Review & queue' }).click();
+  await expect(page.getByRole('dialog', { name: 'Review print job' })).toContainText('54 × 86');
+  await expect(page.getByAltText('Preview of the queued artwork')).toBeVisible();
+  await page.getByRole('button', { name: 'Add to queue', exact: true }).click();
+  const queue = page.getByRole('dialog', { name: 'Print queue' });
+  await expect(queue.locator('.details')).toContainText('Waiting');
+  await expect(queue.locator('.large img')).toBeVisible();
+  await expect(queue.getByRole('link', { name: 'Open full-size preview' })).toBeVisible();
+  await queue.getByText('Output layers', { exact: true }).click();
+  await expect(queue.locator('.timeline ul')).toContainText('Line');
+  await queue.getByText('Activity', { exact: true }).click();
+  await expect(queue.locator('.timeline ol')).toBeVisible();
+  await queue.getByRole('button', { name: 'Cancel job' }).click();
+  await expect(queue.locator('.details')).toContainText('Cancelled');
+  await expect(queue.getByRole('button', { name: /^History/ })).toHaveAttribute('aria-pressed', 'true');
 });

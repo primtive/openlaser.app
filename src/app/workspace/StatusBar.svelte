@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T, tr } from '$lib/i18n';
   import { editor } from '../state/editor.svelte';
   import { canvas } from '../state/canvas.svelte';
 
@@ -8,13 +9,17 @@
 <div class="status" data-testid="status-bar">
   {#if editor.project}
     <span
-      >{objects}
-      {objects === 1 ? 'object' : 'objects'}{#if editor.selection.size}
-        · {editor.selection.size} selected{/if}</span
+      >{tr(
+        `${objects} ${objects === 1 ? 'object' : 'objects'}`,
+        `Объектов: ${objects}`,
+      )}{#if editor.selection.size}
+        · {editor.selection.size} {T('selected')}{/if}</span
     >
   {/if}
   {#if canvas.cursor}
-    <span class="mono">Cursor {canvas.cursor.x.toFixed(1)}, {canvas.cursor.y.toFixed(1)} mm</span>
+    <span class="mono"
+      >{T('Cursor')} {canvas.cursor.x.toFixed(1)}, {canvas.cursor.y.toFixed(1)} {T('mm')}</span
+    >
   {/if}
   <span class="spacer"></span>
 </div>
@@ -34,5 +39,4 @@
   .spacer {
     flex-grow: 1;
   }
-
 </style>

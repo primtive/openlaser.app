@@ -1,3 +1,4 @@
+import { t } from '$lib/i18n';
 /** Layer helpers for the UI. */
 import { DEFAULT_IMAGE_SETTINGS } from 'libopenlaser/cam';
 import { DEFAULT_FILL_SETTINGS, DEFAULT_LINE_SETTINGS } from 'libopenlaser/project';
@@ -12,7 +13,7 @@ export function layerSummary(layer: Layer, unit: SpeedUnit = 'mm/min'): string {
     layer.mode === 'image' && layer.image?.algorithm === 'grayscale'
       ? `${Math.round(layer.minPower)}–${Math.round(layer.power)}%`
       : `${Math.round(layer.power)}%`;
-  return `${MODE_LABEL[layer.mode]} · ${speedLabel(layer.speed, unit)} · ${power} · ×${layer.passes}`;
+  return `${t(MODE_LABEL[layer.mode])} · ${speedLabel(layer.speed, unit)} · ${power} · ×${layer.passes}`;
 }
 
 /** Switching mode keeps the other settings and fills in defaults for the new mode. */

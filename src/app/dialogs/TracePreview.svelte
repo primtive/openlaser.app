@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import type { RasterSource } from 'libopenlaser/cam';
   import type { PathData } from 'libopenlaser/geometry';
   import { traceLayersToPaths } from 'libopenlaser/trace';
@@ -100,7 +101,7 @@
   <canvas
     bind:this={canvas}
     style="width: {size.w}px; height: {size.h}px"
-    aria-label="Trace preview"
+    aria-label={T('Trace preview')}
     data-testid="trace-preview"
   ></canvas>
 </div>

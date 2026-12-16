@@ -26,6 +26,7 @@
 
   $effect(() => {
     const theme = preferences.value.theme;
+    document.documentElement.lang = preferences.value.language;
     if (theme === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme;
   });
@@ -43,7 +44,10 @@
     if (!account.user) return;
     const stop = account.connect();
     const unbind = installShortcuts();
-    return () => { stop(); unbind(); };
+    return () => {
+      stop();
+      unbind();
+    };
   });
 
   onMount(() => {
@@ -58,7 +62,9 @@
         }
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 401)) startupError = (e as Error).message;
-      } finally { ready = true; }
+      } finally {
+        ready = true;
+      }
     })();
   });
 
@@ -86,7 +92,14 @@
 <ConfirmHost />
 <Toaster />
 <TooltipHost />
+
 <style>
-  .app { height: 100%; }
-  @media print { .app { display: none; } }
+  .app {
+    height: 100%;
+  }
+  @media print {
+    .app {
+      display: none;
+    }
+  }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { tick } from 'svelte';
   import Printer from '@lucide/svelte/icons/printer';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -28,21 +29,21 @@
   }
 </script>
 
-<Dialog bind:open={ui.printOpen} title="Print template" width={400} testid="print-dialog">
-  <div class="segmented" role="group" aria-label="Scale">
+<Dialog bind:open={ui.printOpen} title={T('Print template')} width={400} testid="print-dialog">
+  <div class="segmented" role="group" aria-label={T('Scale')}>
     <button
       type="button"
       aria-pressed={ui.print.scale === 'actual'}
-      onclick={() => (ui.print.scale = 'actual')}>Actual size</button
+      onclick={() => (ui.print.scale = 'actual')}>{T('Actual size')}</button
     >
     <button type="button" aria-pressed={ui.print.scale === 'fit'} onclick={() => (ui.print.scale = 'fit')}
-      >Fit to page</button
+      >{T('Fit to page')}</button
     >
   </div>
-  <p class="note">Set the printer to 100% scale. The 50 mm bar checks it.</p>
+  <p class="note">{T('Set the printer to 100% scale. The 50 mm bar checks it.')}</p>
   {#snippet footer()}
-    <button type="button" class="btn" onclick={() => (ui.printOpen = false)}>Cancel</button>
-    <button type="button" class="btn start" onclick={print}><Printer size={16} />Print</button>
+    <button type="button" class="btn" onclick={() => (ui.printOpen = false)}>{T('Cancel')}</button>
+    <button type="button" class="btn start" onclick={print}><Printer size={16} />{T('Print')}</button>
   {/snippet}
 </Dialog>
 

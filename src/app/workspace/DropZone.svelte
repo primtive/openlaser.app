@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { onMount } from 'svelte';
   import Download from '@lucide/svelte/icons/download';
   import { importFiles } from '../actions';
@@ -58,8 +59,8 @@
 {#if depth > 0}
   <div class="drop" aria-hidden="true">
     <div class="card">
-      <Download size={22} /><span>Drop to import</span><span class="mono dim"
-        >SVG · PNG · JPEG · WebP · AVIF · BMP · GIF · G-code · .olaser</span
+      <Download size={22} /><span>{T('Drop to import')}</span><span class="mono dim"
+        >SVG · PNG · JPEG · WebP · AVIF · BMP · GIF · .olaser</span
       >
     </div>
   </div>

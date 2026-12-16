@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { Dialog } from 'bits-ui';
   import X from '@lucide/svelte/icons/x';
   import type { Snippet } from 'svelte';
@@ -52,7 +53,7 @@
           {/if}
         </div>
         {#if dismissible}
-          <Dialog.Close class="icon-btn sm" aria-label="Close">
+          <Dialog.Close class="icon-btn sm" aria-label={T('Close')}>
             <X size={16} />
           </Dialog.Close>
         {/if}

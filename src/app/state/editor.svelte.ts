@@ -12,7 +12,7 @@ import { keepsAspectByDefault } from '../lib/selection';
 import type { Anchor, Asset, Id, Layer, LayerMode, Project, SceneObject } from 'libopenlaser/project';
 
 export type Tool = 'select' | 'pan' | 'rect' | 'ellipse' | 'shape' | 'text' | 'measure';
-export type ViewMode = 'design' | 'preview' | 'raster' | 'machine';
+export type ViewMode = 'design' | 'preview';
 
 export class Editor {
   project = $state.raw<Project | null>(null);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import type { Snippet } from 'svelte';
@@ -21,12 +22,12 @@
     <div class="boundary" class:compact role="alert" data-testid="error-boundary">
       <TriangleAlert size={compact ? 14 : 18} />
       <div class="text">
-        <strong>{name} stopped working</strong>
+        <strong>{name} {T('stopped working')}</strong>
         {#if !compact}
           <span class="detail mono">{error instanceof Error ? error.message : String(error)}</span>
         {/if}
       </div>
-      <button type="button" class="btn small" onclick={reset}><RotateCcw size={14} />Retry</button>
+      <button type="button" class="btn small" onclick={reset}><RotateCcw size={14} />{T('Retry')}</button>
     </div>
   {/snippet}
 </svelte:boundary>

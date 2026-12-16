@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { formatCombo } from '../lib/keys';
   import { LISTED_SHORTCUTS } from '../shortcuts';
@@ -12,15 +13,15 @@
   );
 </script>
 
-<Dialog bind:open={ui.shortcutsOpen} title="Keyboard shortcuts" width={640} testid="shortcuts-dialog">
+<Dialog bind:open={ui.shortcutsOpen} title={T('Keyboard shortcuts')} width={640} testid="shortcuts-dialog">
   <div class="cols">
     {#each groups as g (g.group)}
       <section>
-        <h3>{g.group}</h3>
+        <h3>{T(g.group)}</h3>
         <dl>
           {#each g.items as s (s.label)}
             <div class="row">
-              <dt>{s.label}</dt>
+              <dt>{T(s.label)}</dt>
               <dd>
                 {#each s.keys as k (k)}<kbd class="kbd">{formatCombo(k)}</kbd>{/each}
               </dd>

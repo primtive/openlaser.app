@@ -1,155 +1,160 @@
 <script lang="ts">
-  import { editor } from '../state/editor.svelte';
-  import { api, type Preset } from './api';
-  import { account } from './account.svelte';
-  import { cardDimensions, defaultCard } from './card';
+  import CreditCard from '@lucide/svelte/icons/credit-card';
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import NumberField from '$lib/ui/NumberField.svelte';
+  import Toggle from '$lib/ui/Toggle.svelte';
+  import { tr } from '$lib/i18n';
   import { DEFAULT_IMAGE_SETTINGS } from 'libopenlaser/cam';
+  import { editor } from '../state/editor.svelte';
+  import { cardDimensions, defaultCard } from './card';
 
-  const sizes = [{ label: 'Card Landscape', width: 86, height: 54 },
-    { label: 'Card Portrait', width: 54, height: 86 }, { label: 'Full Field', width: 175, height: 175 }];
-  let presets = $state<Preset[]>([]);
-  let presetId = $state('default');
-  let presetName = $state('');
-  let error = $state('');
-  let open = $state(false);
+  const sizes = [
+    { labels: ['Landscape', 'Горизонтальная'], width: 86, height: 54 },
+    { labels: ['Portrait', 'Вертикальная'], width: 54, height: 86 },
+    { labels: ['Full field', 'Всё поле'], width: 175, height: 175 },
+  ] as const;
+  let custom = $state(false);
   const card = $derived(cardDimensions(editor.project));
-  const active = $derived(presets.find((p) => p.id === presetId));
-  const calibration = $derived(card.calibration ?? defaultCard.calibration);
-  const size = $derived(sizes.findIndex(s => s.width === card.width && s.height === card.height));
-
-  async function load() { presets = await api<Preset[]>('/presets'); }
-
-  $effect(() => { if (open) void run(load); });
-
-  function patch(change: Partial<typeof card>, allImages = false) {
-    editor.commit(project => ({
-      ...project,
-      card: { ...card, ...change },
-      layers: allImages ? project.layers.map(l => l.mode !== 'image' ? l : {
-        ...l, image: { ...DEFAULT_IMAGE_SETTINGS, ...l.image, dpi: change.dpi ?? card.dpi },
-      }) : project.layers,
-    }));
+  const size = $derived(sizes.findIndex((s) => s.width === card.width && s.height === card.height));
+  function patch(change: Partial<typeof card>) {
+    editor.commit((project) => ({ ...project, card: { ...card, ...change } }));
   }
-
-  function number(event: Event, min: number, max: number, apply: (n: number) => void) {
-    const input = event.currentTarget as HTMLInputElement;
-    if (Number.isFinite(input.valueAsNumber)) apply(Math.max(min, Math.min(max, input.valueAsNumber)));
-  }
-
-  function apply(preset: Preset) {
-    const { speed, power, passes, algorithm, ...dimensions } = preset.settings;
-    editor.commit(project => ({
+  function reset() {
+    editor.commit((project) => ({
       ...project,
-      card: { ...card, ...dimensions, preset: preset.name },
-      layers: project.layers.map(layer => ({
-        ...layer, speed: speed === undefined ? layer.speed : speed * 60,
-        power: power ?? layer.power, passes: passes ?? layer.passes,
-        ...(layer.mode === 'image' ? { image: { ...DEFAULT_IMAGE_SETTINGS, ...layer.image,
-          dpi: dimensions.dpi ?? card.dpi, algorithm: algorithm ?? layer.image?.algorithm ?? 'jarvis' } } : {}),
+      card: { ...card, frequency: defaultCard.frequency },
+      layers: project.layers.map((layer) => ({
+        ...layer,
+        speed: 12000,
+        power: 30,
+        minPower: 0,
+        passes: 1,
+        ...(layer.mode === 'image'
+          ? { image: { ...DEFAULT_IMAGE_SETTINGS, ...layer.image, algorithm: 'jarvis' } }
+          : {}),
       })),
     }));
-  }
-
-  async function save(overwrite = false) {
-    const layer = editor.activeLayer;
-    const settings = { ...card, ...(layer ? { speed: layer.speed / 60, power: layer.power,
-      passes: layer.passes, algorithm: layer.image?.algorithm } : {}) };
-    const result = await api<Preset>(overwrite ? `/presets/${presetId}` : '/presets',
-      overwrite ? 'PATCH' : 'POST', { name: presetName.trim() || active?.name, settings });
-    presetName = '';
-    await load();
-    presetId = result.id;
-    patch({ preset: result.name });
-  }
-
-  async function run(fn: () => Promise<unknown>) {
-    error = '';
-    try { await fn(); } catch (e) { error = (e as Error).message; }
   }
 </script>
 
 <section>
-  <label>Размер карточки
-    <select value={String(size)} onchange={(event) => {
-      const next = sizes[Number(event.currentTarget.value)];
-      if (next) patch({ width: next.width, height: next.height });
-      else patch({ width: Math.min(175, card.width + .1) });
-    }}>
-      {#each sizes as entry, i (entry.label)}<option value={String(i)}>{entry.label} · {entry.width} × {entry.height}</option>{/each}
-      <option value="-1">Custom</option>
-    </select>
-  </label>
-  {#if size === -1}
-    <div class="fields">
-      <label>Ширина, мм <input type="number" min="1" max="175" step=".1" value={card.width} onchange={e => number(e, 1, 175, width => patch({ width }))} /></label>
-      <label>Высота, мм <input type="number" min="1" max="175" step=".1" value={card.height} onchange={e => number(e, 1, 175, height => patch({ height }))} /></label>
-    </div>
-  {/if}
-  <button type="button" class="btn ghost small" aria-expanded={open} onclick={() => open = !open}>Настройки и пресеты · {card.preset}</button>
-  {#if open}
-    <div class="fields">
-      <label>DPI <input type="number" value={card.dpi} min="72" max="600" onchange={e => number(e, 72, 600, dpi => patch({ dpi: Math.round(dpi) }, true))} /></label>
-      <label>Частота, кГц <input type="number" value={card.frequency} min="1" max="1000" onchange={e => number(e, 1, 1000, frequency => patch({ frequency }))} /></label>
-    </div>
-    <label><input type="checkbox" checked={editor.project?.jobSettings.optimizeOrder} onchange={e => {
-      const optimizeOrder = e.currentTarget.checked;
-      editor.commit(p => ({ ...p, jobSettings: { ...p.jobSettings, optimizeOrder } }));
-    }} /> Оптимизировать последовательность в слое</label>
-    <label>Общие пресеты
-      <select bind:value={presetId}>
-        {#each presets as preset (preset.id)}<option value={preset.id}>{preset.name}</option>{/each}
+  <div class="head">
+    <CreditCard size={17} />
+    <h2>{tr('Card setup', 'Настройка карточки')}</h2>
+    <span>{tr('Cards', 'Карточки')}</span>
+  </div>
+  <label class="field">
+    {tr('Card size', 'Размер карточки')}
+    <div class="select-wrap">
+      <select
+        class="input ol-select"
+        value={custom ? '-1' : String(size)}
+        onchange={(e) => {
+          const next = sizes[Number(e.currentTarget.value)];
+          custom = !next;
+          if (next) patch({ width: next.width, height: next.height });
+        }}
+      >
+        {#each sizes as entry, i (entry.width)}
+          <option value={String(i)}
+            >{tr(entry.labels[0], entry.labels[1])} · {entry.width} × {entry.height}</option
+          >
+        {/each}
+        <option value="-1">{tr('Custom size', 'Свой размер')}</option>
       </select>
-    </label>
-    <div class="buttons">
-      <button class="btn small" disabled={!active} onclick={() => active && apply(active)}>Применить</button>
-      <button class="btn small" onclick={() => {
-        const original = presets.find(p => p.id === 'default');
-        if (original) { presetId = original.id; apply(original); }
-      }}>Сбросить</button>
+      <ChevronDown size={15} />
     </div>
-    <label>Название пресета <input bind:value={presetName} maxlength="120" /></label>
-    <div class="buttons">
-      <button class="btn small" disabled={!presetName.trim()} onclick={() => run(() => save())}>Сохранить копию</button>
-      {#if active?.owner_id && active.owner_id === account.user?.id}
-        <button class="btn small" onclick={() => run(() => save(true))}>Обновить</button>
-        <button class="btn ghost small" onclick={() => run(async () => {
-          await api(`/presets/${presetId}`, 'DELETE');
-          presetId = 'default';
-          await load();
-        })}>Удалить</button>
-      {/if}
+  </label>
+  {#if custom || size === -1}
+    <div class="fields">
+      <NumberField
+        label={tr('Width', 'Ширина')}
+        unit={tr('mm', 'мм')}
+        min={1}
+        max={175}
+        value={card.width}
+        onchange={(width) => patch({ width })}
+      />
+      <NumberField
+        label={tr('Height', 'Высота')}
+        unit={tr('mm', 'мм')}
+        min={1}
+        max={175}
+        value={card.height}
+        onchange={(height) => patch({ height })}
+      />
     </div>
-    <details>
-      <summary>Lassard F254 · параметры профиля</summary>
-      {#each ['swapXY', 'flipX', 'flipY'] as axis (axis)}
-        <label><input type="checkbox" checked={calibration[axis as 'swapXY' | 'flipX' | 'flipY']} onchange={e =>
-          patch({ calibration: { ...calibration, [axis]: e.currentTarget.checked } })} /> {axis}</label>
-      {/each}
-      {#each ['scale', 'bulge', 'trapezoid'] as param (param)}
-        <div class="fields">
-          {#each [0, 1] as index (index)}
-            <label>{param} {index === 0 ? 'X' : 'Y'}
-              <input type="number" step=".001" value={calibration[param as 'scale' | 'bulge' | 'trapezoid'][index]}
-                onchange={e => number(e, -2, 2, value => {
-                  const key = param as 'scale' | 'bulge' | 'trapezoid';
-                  const values: [number, number] = [...calibration[key]];
-                  values[index] = value;
-                  patch({ calibration: { ...calibration, [key]: values } });
-                })} />
-            </label>
-          {/each}
-        </div>
-      {/each}
-    </details>
-    {#if error}<p role="alert">{error}</p>{/if}
   {/if}
+  <details>
+    <summary>{tr('Engraving settings', 'Настройки гравировки')}</summary>
+    <div class="advanced">
+      <NumberField
+        label={tr('Frequency', 'Частота')}
+        unit={tr('kHz', 'кГц')}
+        min={1}
+        max={1000}
+        value={card.frequency}
+        onchange={(frequency) => patch({ frequency })}
+      />
+      <Toggle
+        label={tr('Optimize paths within layers', 'Оптимизировать пути внутри слоя')}
+        checked={editor.project?.jobSettings.optimizeOrder ?? true}
+        onchange={(optimizeOrder) =>
+          editor.commit((project) => ({
+            ...project,
+            jobSettings: { ...project.jobSettings, optimizeOrder },
+          }))}
+      />
+      <button class="btn ghost small" onclick={reset}
+        ><RotateCcw size={14} />{tr('Restore card settings', 'Вернуть настройки карточек')}</button
+      >
+    </div>
+  </details>
 </section>
+
 <style>
-  section { display:grid; gap:8px; padding:12px; border-bottom:1px solid var(--ol-border); }
-  label { display:grid; gap:4px; min-width:0; }
-  label:has(input[type=checkbox]) { display:flex; gap:8px; }
-  input,select { width:100%; padding:5px; }
-  input[type=checkbox] { width:auto; }
-  .fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .buttons { display:flex; gap:6px; flex-wrap:wrap; }
+  section {
+    padding: 14px 14px 12px;
+    display: grid;
+    gap: 10px;
+    border-bottom: 1px solid var(--ol-border);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ol-text-2);
+  }
+  h2 {
+    font-size: var(--ol-fs-md);
+    font-weight: 600;
+    color: var(--ol-text);
+    margin-right: auto;
+  }
+  .head span {
+    padding: 2px 7px;
+    border: 1px solid var(--ol-border);
+    border-radius: var(--ol-radius-sm);
+    color: var(--ol-text-muted);
+    font-size: var(--ol-fs-xs);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--ol-text-muted);
+    font-size: var(--ol-fs-sm);
+  }
+  .advanced {
+    display: grid;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .advanced button {
+    justify-self: start;
+  }
 </style>

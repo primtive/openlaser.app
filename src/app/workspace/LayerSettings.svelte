@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import NumberField from '$lib/ui/NumberField.svelte';
   import Toggle from '$lib/ui/Toggle.svelte';
   import { DEFAULT_IMAGE_SETTINGS } from 'libopenlaser/cam';
@@ -13,6 +14,7 @@
     LayerMode,
     LineSettings,
   } from 'libopenlaser/project';
+  import { CARD_DPI } from '../engraving/card';
   import { editor } from '../state/editor.svelte';
   import { profiles } from '../state/profiles.svelte';
   import { withMode } from '../lib/layers';
@@ -22,7 +24,7 @@
 
   const line = $derived(layer.line ?? DEFAULT_LINE_SETTINGS);
   const fill = $derived(layer.fill ?? DEFAULT_FILL_SETTINGS);
-  const image = $derived(layer.image ?? DEFAULT_IMAGE_SETTINGS);
+  const image = $derived({ ...DEFAULT_IMAGE_SETTINGS, ...layer.image, dpi: CARD_DPI });
   const mismatched = $derived(
     editor.project?.objects.some((o) => o.layerId === layer.id && !layerAccepts(layer.mode, o.kind)) ?? false,
   );
@@ -67,31 +69,33 @@
 </script>
 
 <div class="settings" data-testid="layer-settings">
-  <div class="segmented" role="group" aria-label="Layer mode">
+  <div class="segmented" role="group" aria-label={T('Layer mode')}>
     {#each ['line', 'fill', 'image'] as const as mode (mode)}
       <button
         type="button"
         aria-pressed={layer.mode === mode}
-        title={MODE_HINTS[mode]}
+        title={T(MODE_HINTS[mode])}
         onclick={() => setMode(mode)}
         data-testid="mode-{mode}"
       >
-        {mode === 'line' ? 'Line' : mode === 'fill' ? 'Fill' : 'Image'}
+        {mode === 'line' ? T('Line') : mode === 'fill' ? T('Fill') : T('Image')}
       </button>
     {/each}
   </div>
 
   {#if mismatched}
     <p class="note">
-      {layer.mode === 'image' ? 'Vectors on this layer are skipped.' : 'Images on this layer are skipped.'}
+      {layer.mode === 'image'
+        ? T('Vectors on this layer are skipped.')
+        : T('Images on this layer are skipped.')}
     </p>
   {/if}
 
   <div class="grid">
     {#if speedUnit === 'depth'}
       <NumberField
-        label="Depth"
-        hint="How long each dot burns, 1 to 100. Deeper burns slower"
+        label={T('Depth')}
+        hint={T('How long each dot burns, 1 to 100. Deeper burns slower')}
         value={speedToUnit(layer.speed, 'depth')}
         min={1}
         max={100}
@@ -100,8 +104,8 @@
       />
     {:else}
       <NumberField
-        label="Speed"
-        hint="How fast the head moves while the laser burns"
+        label={T('Speed')}
+        hint={T('How fast the head moves while the laser burns')}
         unit={speedUnit}
         value={speedToUnit(layer.speed, speedUnit)}
         decimals={speedUnit === 'mm/s' ? 1 : 0}
@@ -113,8 +117,8 @@
       />
     {/if}
     <NumberField
-      label="Power"
-      hint="Laser power while burning, as a share of the machine's maximum"
+      label={T('Power')}
+      hint={T("Laser power while burning, as a share of the machine's maximum")}
       presets={POWER_PRESETS}
       unit="%"
       value={layer.power}
@@ -125,8 +129,8 @@
       testid="layer-power"
     />
     <NumberField
-      label="Passes"
-      hint="How many times the whole layer is burned. More passes cut deeper"
+      label={T('Passes')}
+      hint={T('How many times the whole layer is burned. More passes increase exposure')}
       value={layer.passes}
       min={1}
       max={100}
@@ -136,8 +140,8 @@
 
     {#if layer.mode === 'line'}
       <NumberField
-        label="Kerf offset"
-        hint="Shifts cut lines by half the beam width so parts come out at size: outlines grow, holes shrink. Negative does the reverse"
+        label={T('Kerf offset')}
+        hint={T('Offsets outlines outward or inward. Negative values move them inward.')}
         unit="mm"
         decimals={3}
         value={line.kerfOffset}
@@ -148,8 +152,8 @@
       />
     {:else if layer.mode === 'fill' && scan}
       <NumberField
-        label="Interval"
-        hint="Distance between fill lines. Smaller is denser and slower"
+        label={T('Interval')}
+        hint={T('Distance between fill lines. Smaller is denser and slower')}
         unit="mm"
         decimals={3}
         value={fill.interval}
@@ -159,8 +163,8 @@
         onchange={(v, l) => setFill({ interval: v }, l, 'interval')}
       />
       <NumberField
-        label="Angle"
-        hint="Direction of the fill lines. 0° runs them horizontally"
+        label={T('Angle')}
+        hint={T('Direction of the fill lines. 0° runs them horizontally')}
         unit="°"
         decimals={1}
         value={fill.angle}
@@ -170,8 +174,8 @@
         onchange={(v, l) => setFill({ angle: v }, l, 'angle')}
       />
       <NumberField
-        label="Overscan"
-        hint="Laser-off run past each line end, so the head is at full speed while it burns"
+        label={T('Overscan')}
+        hint={T('Laser-off run past each line end, so the head is at full speed while it burns')}
         unit="mm"
         decimals={1}
         value={fill.overscan}
@@ -182,8 +186,8 @@
       />
     {:else if layer.mode === 'image' && scan}
       <NumberField
-        label="Min power"
-        hint="Power for the lightest gray in Grayscale mode. White stays off"
+        label={T('Min power')}
+        hint={T('Power for the lightest gray in Grayscale mode. White stays off')}
         presets={POWER_PRESETS}
         unit="%"
         value={layer.minPower}
@@ -192,19 +196,10 @@
         step={1}
         onchange={(v, l) => set({ minPower: v }, l, 'minPower')}
       />
+
       <NumberField
-        label="Line density"
-        hint="Scan lines per inch. Higher is finer and slower"
-        unit="dpi"
-        value={image.dpi}
-        min={10}
-        max={1270}
-        step={1}
-        onchange={(v, l) => setImage({ dpi: v }, l, 'dpi')}
-      />
-      <NumberField
-        label="Overscan"
-        hint="Laser-off run past each line end, so the head is at full speed while it burns"
+        label={T('Overscan')}
+        hint={T('Laser-off run past each line end, so the head is at full speed while it burns')}
         unit="mm"
         decimals={1}
         value={image.overscan}
@@ -217,23 +212,23 @@
   </div>
 
   {#if layer.mode === 'image'}
-    <label class="field" title="How gray tones become dots. Grayscale varies the power per pixel">
-      Dithering
+    <label class="field" title={T('How gray tones become dots. Grayscale varies the power per pixel')}>
+      {T('Dithering')}
       <select
-        class="input"
+        class="input ol-select"
         value={image.algorithm}
         onchange={(e) =>
           setImage({ algorithm: e.currentTarget.value as DitherAlgorithm }, false, 'algorithm')}
         data-testid="layer-algorithm"
       >
-        {#each ALGORITHMS as a (a.id)}<option value={a.id}>{a.label}</option>{/each}
+        {#each ALGORITHMS as a (a.id)}<option value={a.id}>{T(a.label)}</option>{/each}
       </select>
     </label>
     <div class="grid">
       {#if image.algorithm === 'threshold'}
         <NumberField
-          label="Threshold"
-          hint="Gray level that splits burn from no burn, 0 to 255"
+          label={T('Threshold')}
+          hint={T('Gray level that splits burn from no burn, 0 to 255')}
           value={image.threshold}
           min={0}
           max={255}
@@ -242,8 +237,8 @@
         />
       {/if}
       <NumberField
-        label="Brightness"
-        hint="Lightens or darkens the whole image before dithering"
+        label={T('Brightness')}
+        hint={T('Lightens or darkens the whole image before dithering')}
         value={image.brightness}
         min={-100}
         max={100}
@@ -251,8 +246,8 @@
         onchange={(v, l) => setImage({ brightness: v }, l, 'brightness')}
       />
       <NumberField
-        label="Contrast"
-        hint="Spreads or squeezes the tones. Higher makes lights lighter and darks darker"
+        label={T('Contrast')}
+        hint={T('Spreads or squeezes the tones. Higher makes lights lighter and darks darker')}
         value={image.contrast}
         min={-100}
         max={100}
@@ -260,8 +255,8 @@
         onchange={(v, l) => setImage({ contrast: v }, l, 'contrast')}
       />
       <NumberField
-        label="Gamma"
-        hint="Mid-tone curve. Above 1 lightens mid-tones, below 1 darkens them"
+        label={T('Gamma')}
+        hint={T('Mid-tone curve. Above 1 lightens mid-tones, below 1 darkens them')}
         decimals={2}
         value={image.gamma}
         min={0.1}
@@ -271,39 +266,41 @@
       />
     </div>
     {#if scan}
-      <div class="segmented small" role="group" aria-label="Scan direction">
+      <div class="segmented small" role="group" aria-label={T('Scan direction')}>
         <button
           type="button"
           aria-pressed={image.scanAngle === 0}
-          title="Scan lines run left to right"
-          onclick={() => setImage({ scanAngle: 0 }, false, 'scan')}>Horizontal</button
+          title={T('Scan lines run left to right')}
+          onclick={() => setImage({ scanAngle: 0 }, false, 'scan')}>{T('Horizontal')}</button
         >
         <button
           type="button"
           aria-pressed={image.scanAngle === 90}
-          title="Scan lines run bottom to top"
-          onclick={() => setImage({ scanAngle: 90 }, false, 'scan')}>Vertical</button
+          title={T('Scan lines run bottom to top')}
+          onclick={() => setImage({ scanAngle: 90 }, false, 'scan')}>{T('Vertical')}</button
         >
       </div>
     {/if}
     <div class="toggles">
       {#if scan}
         <Toggle
-          label="Bidirectional"
-          hint="Burns on the way back too. Faster, with slight line offsets on some machines"
+          label={T('Bidirectional')}
+          hint={T('Burns on the way back too. Faster, with slight line offsets on some machines')}
           checked={image.bidirectional}
           onchange={(c) => setImage({ bidirectional: c }, false, 'bidi')}
         />
       {/if}
       <Toggle
-        label="Invert"
-        hint="Burns the light areas and leaves the dark ones"
+        label={T('Invert')}
+        hint={T('Burns the light areas and leaves the dark ones')}
         checked={image.invert}
         onchange={(c) => setImage({ invert: c }, false, 'invert')}
       />
       <Toggle
-        label="Pass-through"
-        hint="Sends the image as it is, with no tone changes or dithering. For images you dithered yourself"
+        label={T('Pass-through')}
+        hint={T(
+          'Sends the image as it is, with no tone changes or dithering. For images you dithered yourself',
+        )}
         checked={image.passThrough}
         onchange={(c) => setImage({ passThrough: c }, false, 'pass')}
       />
@@ -311,14 +308,14 @@
   {:else if layer.mode === 'fill' && scan}
     <div class="toggles">
       <Toggle
-        label="Bidirectional"
-        hint="Burns on the way back too. Faster, with slight line offsets on some machines"
+        label={T('Bidirectional')}
+        hint={T('Burns on the way back too. Faster, with slight line offsets on some machines')}
         checked={fill.bidirectional}
         onchange={(c) => setFill({ bidirectional: c }, false, 'bidi')}
       />
       <Toggle
-        label="Cross-hatch"
-        hint="Adds a second fill pass turned 90°, for a denser, more even engrave"
+        label={T('Cross-hatch')}
+        hint={T('Adds a second fill pass turned 90°, for a denser, more even engrave')}
         checked={fill.crossHatch}
         onchange={(c) => setFill({ crossHatch: c }, false, 'hatch')}
       />
@@ -327,7 +324,7 @@
 
   {#if profiles.active.supportsAirAssist}
     <Toggle
-      label="Air assist"
+      label={T('Air assist')}
       hint="Runs the air pump while this layer burns (M8). Clears smoke and cuts cleaner"
       checked={layer.airAssist}
       onchange={(c) => set({ airAssist: c }, false, 'air')}
@@ -357,9 +354,5 @@
   .note {
     font-size: var(--ol-fs-sm);
     color: var(--ol-hold);
-  }
-
-  select.input {
-    appearance: auto;
   }
 </style>

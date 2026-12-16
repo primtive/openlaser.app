@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { currentBed } from '../state/work-area';
   import Link from '@lucide/svelte/icons/link';
   import Unlink from '@lucide/svelte/icons/unlink';
@@ -71,9 +72,9 @@
     <button
       type="button"
       class="icon-btn sm lock"
-      aria-label={editor.keepAspect ? 'Keep aspect ratio: on' : 'Keep aspect ratio: off'}
+      aria-label={editor.keepAspect ? T('Keep aspect ratio: on') : T('Keep aspect ratio: off')}
       aria-pressed={editor.keepAspect}
-      title="Keep aspect ratio"
+      title={T('Keep aspect ratio')}
       onclick={() => (editor.keepAspect = !editor.keepAspect)}
     >
       {#if editor.keepAspect}<Link size={14} />{:else}<Unlink size={14} />{/if}
@@ -103,7 +104,8 @@
     />
   </div>
   <span class="spacer"></span>
-  <span class="machine">{profiles.active.name} · {Math.round(area.width)} × {Math.round(area.height)} mm</span
+  <span class="machine"
+    >{profiles.active.name} · {Math.round(area.width)} × {Math.round(area.height)} {T('mm')}</span
   >
 </div>
 

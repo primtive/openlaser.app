@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { AlertDialog } from 'bits-ui';
   import { confirms } from './confirm.svelte';
 
@@ -17,12 +18,12 @@
           >{current.message}</AlertDialog.Description
         >
         <footer class="ol-dialog-foot">
-          <AlertDialog.Cancel class="btn">{current.cancelLabel ?? 'Cancel'}</AlertDialog.Cancel>
+          <AlertDialog.Cancel class="btn">{T(current.cancelLabel ?? 'Cancel')}</AlertDialog.Cancel>
           <AlertDialog.Action
             class="btn {current.tone === 'danger' ? 'signal' : 'start'}"
             onclick={() => confirms.answer(true)}
           >
-            {current.confirmLabel ?? 'OK'}
+            {T(current.confirmLabel ?? 'OK')}
           </AlertDialog.Action>
         </footer>
       {/if}

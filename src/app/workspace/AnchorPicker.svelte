@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { Popover } from 'bits-ui';
   import { tick } from 'svelte';
   import type { Anchor } from 'libopenlaser/project';
@@ -68,8 +69,8 @@
 <Popover.Root bind:open>
   <Popover.Trigger
     class="anchor-trigger {size}"
-    aria-label="{label}: {NAMES[value].toLowerCase()}"
-    data-tip="{label}: {NAMES[value].toLowerCase()}"
+    aria-label="{T(label)}: {T(NAMES[value]).toLowerCase()}"
+    data-tip="{T(label)}: {T(NAMES[value]).toLowerCase()}"
     data-testid="anchor-trigger"
   >
     <span class="mini" aria-hidden="true">
@@ -87,17 +88,17 @@
       }}
     >
       <div class="menu-head">
-        <span>{label}</span>
-        <span class="current">{NAMES[value]}</span>
+        <span>{T(label)}</span>
+        <span class="current">{T(NAMES[value])}</span>
       </div>
-      <div class="cells" role="radiogroup" aria-label={label} bind:this={grid} tabindex="-1" {onkeydown}>
+      <div class="cells" role="radiogroup" aria-label={T(label)} bind:this={grid} tabindex="-1" {onkeydown}>
         {#each GRID as a (a)}
           <button
             type="button"
             role="radio"
             class="cell"
             aria-checked={value === a}
-            aria-label="{label}: {NAMES[a].toLowerCase()}"
+            aria-label="{T(label)}: {T(NAMES[a]).toLowerCase()}"
             tabindex={value === a ? 0 : -1}
             onclick={() => pick(a)}
           >

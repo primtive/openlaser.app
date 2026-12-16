@@ -24,7 +24,7 @@ from .storage import path_for, stash
 COOKIE = "innoengrave"
 SESSION_SECONDS = 90 * 86400
 DIGEST_PATTERN = r"^[a-f0-9]{64}$"
-DEFAULT_SETTINGS = {"width": 86, "height": 54, "dpi": 508, "speed": 200, "power": 30,
+DEFAULT_SETTINGS = {"width": 86, "height": 54, "dpi": 600, "speed": 200, "power": 30,
                     "frequency": 30, "passes": 1, "algorithm": "jarvis",
                     "calibration": {"field": 175, "swapXY": True, "flipX": True, "flipY": False,
                                     "scale": [0.844, 0.778], "bulge": [0.053, -0.024],
@@ -335,7 +335,7 @@ def preset_query():
 @app.get("/api/presets")
 def preset_list(user: User):
     with engine.connect() as db:
-        return [{"id": "default", "name": "InnoEngrave Default", "settings": DEFAULT_SETTINGS, "revision": 1},
+        return [{"id": "default", "name": "Cards", "settings": DEFAULT_SETTINGS, "revision": 1},
                 *(dict(row) for row in db.execute(preset_query().order_by(presets.c.name)).mappings())]
 
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import Dialog from '$lib/ui/Dialog.svelte';
   import NumberField from '$lib/ui/NumberField.svelte';
   import { DXF_UNITS, dxfResult, type DxfUnit } from 'libopenlaser/import';
@@ -60,7 +61,7 @@
 
 <Dialog
   bind:open
-  title="Import {pending?.fileName ?? ''}"
+  title="{T('Import')} {pending?.fileName ?? ''}"
   width={560}
   onclose={() => ui.vectorImport && cancelVectorImport()}
   testid="vector-import-dialog"
@@ -69,46 +70,51 @@
     <div class="layout">
       <div class="preview"><img src={previewUrl} alt="Preview of {pending.fileName}" /></div>
       <div class="side">
-        <div class="size mono">{result.width.toFixed(1)} × {result.height.toFixed(1)} mm</div>
+        <div class="size mono">{result.width.toFixed(1)} × {result.height.toFixed(1)} {T('mm')}</div>
         {#if pending.format === 'svg'}
           <NumberField
-            label="Pixels per inch"
+            label={T('Pixels per inch')}
             unit="ppi"
             value={dpi}
             min={1}
             max={2400}
             onchange={(v) => (dpi = v)}
           />
-          <div class="segmented quick" role="group" aria-label="Common sizes">
+          <div class="segmented quick" role="group" aria-label={T('Common sizes')}>
             <button type="button" aria-pressed={dpi === 96} onclick={() => (dpi = 96)}>96</button>
             <button type="button" aria-pressed={dpi === 72} onclick={() => (dpi = 72)}>72</button>
           </div>
         {:else}
-          <span class="label">Drawing units</span>
-          <div class="segmented quick units" role="group" aria-label="Drawing units" data-testid="dxf-units">
+          <span class="label">{T('Drawing units')}</span>
+          <div
+            class="segmented quick units"
+            role="group"
+            aria-label={T('Drawing units')}
+            data-testid="dxf-units"
+          >
             {#each UNITS as u (u)}
               <button type="button" aria-pressed={units === u} onclick={() => (units = u)}>{u}</button>
             {/each}
           </div>
-          {#if !pending.drawing.fileUnits}<span class="muted note">The file sets no units.</span>{/if}
+          {#if !pending.drawing.fileUnits}<span class="muted note">{T('The file sets no units.')}</span>{/if}
         {/if}
       </div>
     </div>
 
-    <h3>Colors → layers</h3>
+    <h3>{T('Colors → layers')}</h3>
     <ul class="groups">
       {#each result.groups as g (keyOf(g))}
         <li>
           <span class="swatch-chip" style="background: {g.color}"></span>
           <span class="mono">{g.color}</span>
-          <span class="muted kind">{g.kind === 'stroke' ? 'Line' : 'Fill'} · {g.paths.length}</span>
+          <span class="muted kind">{g.kind === 'stroke' ? T('Line') : T('Fill')} · {g.paths.length}</span>
           <select
             class="input"
-            aria-label="Layer for {g.color}"
+            aria-label="{T('Layer for')} {g.color}"
             value={choices[keyOf(g)] ?? defaultChoice(g)}
             onchange={(e) => (choices[keyOf(g)] = e.currentTarget.value)}
           >
-            <option value="new">New {g.kind === 'stroke' ? 'line' : 'fill'} layer</option>
+            <option value="new">{T('New')} {g.kind === 'stroke' ? T('line') : T('fill')} {T('layer')}</option>
             {#each layers as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
           </select>
         </li>
@@ -116,8 +122,10 @@
       {#if result.images.length}
         <li>
           <span class="swatch-chip photo"></span><span
-            >{result.images.length} embedded {result.images.length === 1 ? 'image' : 'images'}</span
-          ><span class="muted kind">Image layer</span>
+            >{result.images.length}
+            {T('embedded')}
+            {result.images.length === 1 ? T('image') : T('images')}</span
+          ><span class="muted kind">{T('Image layer')}</span>
         </li>
       {/if}
     </ul>
@@ -135,9 +143,9 @@
     {/if}
   {/if}
   {#snippet footer()}
-    <button type="button" class="btn" onclick={() => cancelVectorImport()}>Cancel</button>
+    <button type="button" class="btn" onclick={() => cancelVectorImport()}>{T('Cancel')}</button>
     <button type="button" class="btn start" onclick={confirmImport} data-testid="vector-import-confirm"
-      >Import</button
+      >{T('Import')}</button
     >
   {/snippet}
 </Dialog>

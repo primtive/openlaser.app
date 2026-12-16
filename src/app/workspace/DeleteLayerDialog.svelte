@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T, tr } from '$lib/i18n';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { deleteDestinations } from 'libopenlaser/project';
   import { removeLayer } from 'libopenlaser/project';
@@ -25,10 +26,21 @@
   }
 </script>
 
-<Dialog bind:open title="Delete {layer.name}?" width={380} {onclose} testid="delete-layer-dialog">
+<Dialog
+  bind:open
+  title={tr(`Delete ${layer.name}?`, `Удалить слой «${layer.name}»?`)}
+  width={380}
+  {onclose}
+  testid="delete-layer-dialog"
+>
   {#if destinations.length > 0}
-    <p class="lead">Move its {count} {count === 1 ? 'object' : 'objects'} to</p>
-    <div class="choices" role="radiogroup" aria-label="Destination layer">
+    <p class="lead">
+      {tr(
+        `Move its ${count} ${count === 1 ? 'object' : 'objects'} to`,
+        `Перенести объекты (${count}) на слой`,
+      )}
+    </p>
+    <div class="choices" role="radiogroup" aria-label={T('Destination layer')}>
       {#each destinations as option (option.id)}
         <button
           type="button"
@@ -46,16 +58,16 @@
     </div>
   {:else}
     <p class="lead">
-      {count === 1 ? 'The object' : `The ${count} objects`} on it will be deleted too. No other layer can take {count ===
-      1
-        ? 'it'
-        : 'them'}.
+      {tr(
+        `The layer and its ${count} ${count === 1 ? 'object' : 'objects'} will be deleted.`,
+        `Слой и его объекты (${count}) будут удалены.`,
+      )}
     </p>
   {/if}
   {#snippet footer()}
-    <button type="button" class="btn" onclick={() => (open = false)}>Cancel</button>
+    <button type="button" class="btn" onclick={() => (open = false)}>{T('Cancel')}</button>
     <button type="button" class="btn signal" onclick={confirm} data-testid="delete-layer-confirm"
-      >Delete</button
+      >{T('Delete')}</button
     >
   {/snippet}
 </Dialog>

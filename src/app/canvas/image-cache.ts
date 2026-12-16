@@ -2,6 +2,8 @@
  * Canvas looks for image objects: the dithered preview tinted in the layer color (DESIGN §5),
  * computed in the worker and cached. While a preview computes, the raw image shows faintly.
  */
+import { CARD_DPI } from '../engraving/card';
+import { t } from '$lib/i18n';
 import { DEFAULT_IMAGE_SETTINGS } from 'libopenlaser/cam';
 import type { Asset, ImageObject, Layer } from 'libopenlaser/project';
 import { reportError } from '$lib/ui/errors';
@@ -16,6 +18,7 @@ const ALGORITHM_NAMES: Record<string, string> = {
   stucki: 'Stucki',
   ordered: 'Bayer',
   grayscale: 'Grayscale',
+  'three-tone': 'Three-tone Stucki',
 };
 
 interface Entry {
@@ -31,12 +34,12 @@ export class ImageLooks {
   constructor(private readonly invalidate: () => void) {}
 
   look(object: ImageObject, layer: Layer, asset: Asset | undefined): ImageLook {
-    const settings = layer.image ?? DEFAULT_IMAGE_SETTINGS;
+    const settings = { ...DEFAULT_IMAGE_SETTINGS, ...layer.image, dpi: CARD_DPI };
     const caption =
       layer.mode === 'image'
-        ? `${object.name} · ${ALGORITHM_NAMES[settings.algorithm] ?? settings.algorithm} · ${settings.dpi} dpi`
-        : `${object.name} · move to an image layer`;
-    if (!asset) return { bitmap: null, caption: `${object.name} · missing image` };
+        ? `${object.name} · ${t(ALGORITHM_NAMES[settings.algorithm] ?? settings.algorithm)} · ${settings.dpi} dpi`
+        : `${object.name} · ${t('move to an image layer')}`;
+    if (!asset) return { bitmap: null, caption: `${object.name} · ${t('missing image')}` };
     if (layer.mode !== 'image') return { bitmap: this.rawBitmap(asset), caption };
 
     // Rounded size keeps tiny drag jitters from recomputing the preview.
@@ -90,7 +93,7 @@ export class ImageLooks {
     ditherInWorker({
       assetId: asset.id,
       blob: asset.data,
-      settings: { ...(layer.image ?? DEFAULT_IMAGE_SETTINGS) },
+      settings: { ...DEFAULT_IMAGE_SETTINGS, ...layer.image, dpi: CARD_DPI },
       layer: { power: layer.power, minPower: layer.minPower },
       widthMm: w,
       heightMm: h,

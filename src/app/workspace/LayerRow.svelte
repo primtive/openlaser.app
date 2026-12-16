@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import Eye from '@lucide/svelte/icons/eye';
   import EyeOff from '@lucide/svelte/icons/eye-off';
   import Zap from '@lucide/svelte/icons/zap';
@@ -91,7 +92,7 @@
       type="button"
       class="icon-btn sm chevron"
       class:open={expanded}
-      aria-label={expanded ? `Collapse ${layer.name}` : `Expand ${layer.name}`}
+      aria-label={expanded ? `${T('Collapse')} ${layer.name}` : `${T('Expand')} ${layer.name}`}
       onclick={(e) => {
         e.stopPropagation();
         expanded = !expanded;
@@ -104,7 +105,7 @@
         <input
           class="rename"
           value={layer.name}
-          aria-label="Layer name"
+          aria-label={T('Layer name')}
           autofocus
           onclick={(e) => e.stopPropagation()}
           onblur={(e) => {
@@ -127,8 +128,8 @@
       type="button"
       class="icon-btn sm action"
       class:idle={!canTakeSelection}
-      aria-label="Move selection to {layer.name}"
-      title="Move selection here"
+      aria-label="{T('Move selection to')} {layer.name}"
+      title={T('Move selection here')}
       aria-hidden={!canTakeSelection}
       tabindex={canTakeSelection ? 0 : -1}
       onclick={(e) => {
@@ -139,8 +140,8 @@
     <button
       type="button"
       class="icon-btn sm"
-      aria-label={layer.visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
-      title={layer.visible ? 'Hide' : 'Show'}
+      aria-label={layer.visible ? `${T('Hide')} ${layer.name}` : `${T('Show')} ${layer.name}`}
+      title={layer.visible ? T('Hide') : T('Show')}
       onclick={(e) => {
         e.stopPropagation();
         patch({ visible: !layer.visible });
@@ -152,9 +153,9 @@
       type="button"
       class="icon-btn sm output"
       class:on={layer.output}
-      aria-label={layer.output ? `${layer.name} outputs to job` : `${layer.name} skipped in job`}
+      aria-label={`${layer.name} · ${T(layer.output ? 'Outputs to job' : 'Skipped in job')}`}
       aria-pressed={layer.output}
-      title={layer.output ? 'Outputs to job' : 'Skipped in job'}
+      title={layer.output ? T('Outputs to job') : T('Skipped in job')}
       onclick={(e) => {
         e.stopPropagation();
         patch({ output: !layer.output });
@@ -165,8 +166,8 @@
     <button
       type="button"
       class="icon-btn sm action"
-      aria-label="Delete {layer.name}"
-      title="Delete layer"
+      aria-label="{T('Delete')} {layer.name}"
+      title={T('Delete layer')}
       onclick={(e) => {
         e.stopPropagation();
         ondelete(layer);
@@ -177,11 +178,11 @@
     {layerSummary(layer, profiles.active.speedUnit)}
   </span>
   {#if expanded}
-    <ul class="objects" role="group" aria-label="Objects on {layer.name}">
+    <ul class="objects" role="group" aria-label="{T('Objects on layer')} {layer.name}">
       {#each objects as object (object.id)}
         <LayerObjectRow {object} {layer} {drag} />
       {:else}
-        <li class="none" role="none">Drag objects here</li>
+        <li class="none" role="none">{T('Drag objects here')}</li>
       {/each}
     </ul>
   {/if}
@@ -276,9 +277,6 @@
   .output.on {
     color: var(--ol-signal);
   }
-
-
-
 
   /* Hover-only actions keep their space, so rows never reflow under the pointer. */
   .action {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
+  import ProjectHistory from '../engraving/ProjectHistory.svelte';
   import { DropdownMenu } from 'bits-ui';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import Save from '@lucide/svelte/icons/save';
@@ -55,14 +57,14 @@
     type="button"
     class="home"
     onclick={() => actions.closeDocument()}
-    aria-label="Back to start"
-    title="Back to start"
+    aria-label={T('Back to start')}
+    title={T('Back to start')}
   >
     <Logo size={28} />
   </button>
   <DropdownMenu.Root>
-    <DropdownMenu.Trigger class="menu-trigger" aria-label="Menu" data-testid="app-menu">
-      <Menu size={18} /><span>Menu</span>
+    <DropdownMenu.Trigger class="menu-trigger" aria-label={T('Menu')} data-testid="app-menu">
+      <Menu size={18} /><span>{T('Menu')}</span>
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
       <DropdownMenu.Content class="ol-menu" sideOffset={6} align="start">
@@ -75,7 +77,7 @@
               disabled={item.projectOnly && !editor.project}
               onSelect={item.run}
             >
-              <span>{item.label}</span>
+              <span>{T(item.label)}</span>
               {#if item.keys}<span class="ol-menu-keys mono">{formatCombo(item.keys)}</span>{/if}
             </DropdownMenu.Item>
           {/if}
@@ -92,7 +94,7 @@
         <input
           class="name-input"
           value={editor.project.name}
-          aria-label="Project name"
+          aria-label={T('Project name')}
           autofocus
           onblur={rename}
           onkeydown={(e) => {
@@ -105,14 +107,15 @@
           type="button"
           class="name"
           onclick={() => (editingName = true)}
-          title="Rename project"
+          title={T('Rename project')}
           data-testid="project-name"
         >
           {editor.project.name}
         </button>
       {/if}
     {/if}
-    <span class="save-state" title={session.error} class:warn={session.autosave === 'error'}>{saveState}</span
+    <span class="save-state" title={T(session.error)} class:warn={session.autosave === 'error'}
+      >{T(saveState)}</span
     >
   </div>
 
@@ -120,8 +123,8 @@
     <button
       type="button"
       class="icon-btn"
-      aria-label="Open project"
-      title="Open project ({formatCombo('Mod+O')})"
+      aria-label={T('Open project')}
+      title="{T('Open project')} ({formatCombo('Mod+O')})"
       onclick={() => actions.openFile()}
     >
       <FolderOpen size={18} />
@@ -129,20 +132,21 @@
     <button
       type="button"
       class="icon-btn"
-      aria-label="Save project"
-      title="Save project ({formatCombo('Mod+S')})"
+      aria-label={T('Save project')}
+      title="{T('Save project')} ({formatCombo('Mod+S')})"
       disabled={!editor.project}
       onclick={() => actions.saveProject()}
       data-testid="save-project"
     >
       <Save size={18} />
     </button>
+    <ProjectHistory />
     <div class="divider-v gap"></div>
     <button
       type="button"
       class="icon-btn"
-      aria-label="Undo"
-      title="Undo ({formatCombo('Mod+Z')})"
+      aria-label={T('Undo')}
+      title="{T('Undo')} ({formatCombo('Mod+Z')})"
       disabled={!editor.canUndo}
       onclick={() => editor.undo()}
     >
@@ -151,8 +155,8 @@
     <button
       type="button"
       class="icon-btn"
-      aria-label="Redo"
-      title="Redo ({formatCombo('Mod+Shift+Z')})"
+      aria-label={T('Redo')}
+      title="{T('Redo')} ({formatCombo('Mod+Shift+Z')})"
       disabled={!editor.canRedo}
       onclick={() => editor.redo()}
     >
@@ -162,7 +166,7 @@
 
   <div class="spacer"></div>
 
-  <div class="segmented view" role="group" aria-label="View">
+  <div class="segmented view" role="group" aria-label={T('View')}>
     <button
       type="button"
       aria-pressed={editor.view === 'design'}
@@ -170,22 +174,22 @@
       onclick={() => (editor.view = 'design')}
       data-testid="view-design"
     >
-      Design
+      {T('Design')}
     </button>
     <button
       type="button"
       aria-pressed={editor.view === 'preview'}
       onclick={() => (editor.view = 'preview')}
-      data-testid="view-preview">Preview</button
-    >
-    <button type="button" aria-pressed={editor.view === 'raster'} onclick={() => (editor.view = 'raster')}
-      >Raster</button
-    >
-    <button type="button" aria-pressed={editor.view === 'machine'} onclick={() => (editor.view = 'machine')}
-      >Machine</button
+      data-testid="view-preview">{T('Preview')}</button
     >
   </div>
-  <button type="button" class="icon-btn" aria-label="Help" title="Help" onclick={() => route.go('help')}>
+  <button
+    type="button"
+    class="icon-btn"
+    aria-label={T('Help')}
+    title={T('Help')}
+    onclick={() => route.go('help')}
+  >
     <CircleHelp size={18} />
   </button>
   <a
@@ -193,7 +197,7 @@
     href={REPO_URL}
     target="_blank"
     rel="noopener"
-    aria-label="openlaser on GitHub"
+    aria-label={T('openlaser on GitHub')}
     title="GitHub"
   >
     <GithubMark />

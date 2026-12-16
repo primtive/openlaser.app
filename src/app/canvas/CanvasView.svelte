@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import { currentBed } from '../state/work-area';
   import { onMount } from 'svelte';
   import Minus from '@lucide/svelte/icons/minus';
@@ -498,7 +499,7 @@
   <canvas
     bind:this={el}
     tabindex="0"
-    aria-label="Machine bed"
+    aria-label={T('Machine bed')}
     style:cursor
     data-testid="bed-canvas"
     {onpointerdown}
@@ -515,19 +516,19 @@
   <ErrorBoundary name="Bed warning" compact><BedWarning /></ErrorBoundary>
 
   {#if empty}
-    <p class="empty" data-testid="empty-hint">Import art with the Image tool, or drop files here</p>
+    <p class="empty" data-testid="empty-hint">{T('Import art with the Image tool, or drop files here')}</p>
   {/if}
 
-  <div class="zoom" role="group" aria-label="Zoom">
-    <button type="button" class="icon-btn" aria-label="Zoom out" onclick={() => canvas.zoomBy(1 / 1.25)}
+  <div class="zoom" role="group" aria-label={T('Zoom')}>
+    <button type="button" class="icon-btn" aria-label={T('Zoom out')} onclick={() => canvas.zoomBy(1 / 1.25)}
       ><Minus size={16} /></button
     >
     <span class="pct mono" data-testid="zoom-percent">{canvas.percent}%</span>
-    <button type="button" class="icon-btn" aria-label="Zoom in" onclick={() => canvas.zoomBy(1.25)}
+    <button type="button" class="icon-btn" aria-label={T('Zoom in')} onclick={() => canvas.zoomBy(1.25)}
       ><Plus size={16} /></button
     >
     <button type="button" class="btn ghost small" onclick={() => canvas.fit(bed)}
-      ><Maximize size={14} />Fit bed</button
+      ><Maximize size={14} />{T('Fit bed')}</button
     >
   </div>
 </div>

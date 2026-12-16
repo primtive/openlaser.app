@@ -42,5 +42,5 @@ test('a reload carries on in the project; a new visit starts on the welcome page
   const visit = await context.newPage();
   await visit.goto('/');
   await expect(visit.getByTestId('project-library')).toBeVisible();
-  await expect(visit.getByRole('heading', { name: 'Проекты' })).toBeVisible();
+  await expect(visit.getByRole('heading', { name: 'Projects' })).toBeVisible();
 });

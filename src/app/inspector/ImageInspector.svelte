@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import SectionToggle from '../workspace/SectionToggle.svelte';
   import { sections } from '../state/sections.svelte';
   import Wand from '@lucide/svelte/icons/wand-sparkles';
@@ -9,14 +10,14 @@
   const asset = $derived(object.name);
 </script>
 
-<section class="image" aria-label="Image" data-testid="image-inspector">
+<section class="image" aria-label={T('Image')} data-testid="image-inspector">
   <div class="head">
-    <SectionToggle id="inspector">Image</SectionToggle>
+    <SectionToggle id="inspector">{T('Image')}</SectionToggle>
     <span class="muted small" title={asset}>{asset}</span>
   </div>
   {#if sections.isOpen('inspector')}
     <button type="button" class="btn" onclick={() => (ui.traceImageId = object.id)} data-testid="trace-open">
-      <Wand size={15} />Trace to vectors
+      <Wand size={15} />{T('Trace to vectors')}
     </button>
   {/if}
 </section>

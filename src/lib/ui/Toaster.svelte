@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as T } from '$lib/i18n';
   import X from '@lucide/svelte/icons/x';
   import { toasts } from './toasts.svelte';
 
@@ -14,11 +15,11 @@
   });
 </script>
 
-<div class="toaster" role="region" aria-label="Notifications" aria-live="polite">
+<div class="toaster" role="region" aria-label={T('Notifications')} aria-live="polite">
   {#each toasts.items as t (t.id)}
     <div class="toast {t.tone}" role={t.tone === 'error' ? 'alert' : 'status'}>
       <span class="dot" aria-hidden="true"></span>
-      <span class="msg">{t.message}</span>
+      <span class="msg">{T(t.message)}</span>
       {#if t.count > 1}<span class="count mono" data-testid="toast-count">×{t.count}</span>{/if}
       {#if t.action}
         <button
@@ -27,13 +28,13 @@
           onclick={() => {
             t.action?.run();
             toasts.dismiss(t.id);
-          }}>{t.action.label}</button
+          }}>{T(t.action.label)}</button
         >
       {/if}
       <button
         type="button"
         class="icon-btn sm close"
-        aria-label="Dismiss"
+        aria-label={T('Dismiss')}
         onclick={() => toasts.dismiss(t.id)}
       >
         {#if t.duration > 0}

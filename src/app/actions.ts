@@ -1,3 +1,4 @@
+import { t, tr } from '$lib/i18n';
 /**
  * User-level commands shared by buttons, menus, shortcuts and drag-and-drop. Each one reports its
  * outcome with a toast instead of throwing.
@@ -49,7 +50,7 @@ function bedFrame() {
 
 export function newProject(name?: string): void {
   if (editor.project) void session.flush();
-  editor.newProject(profiles.active.id, name);
+  editor.newProject(profiles.active.id, name ?? t('Untitled'));
   session.cloud = null;
   preview.reset();
   canvas.fit(bedFrame());
@@ -67,7 +68,12 @@ export async function openFile(): Promise<void> {
     const [opened] = await openFiles([PROJECT_FILES], { id: 'projects' });
     if (opened) await openProjectFromFile(opened.file, opened.handle);
   } catch (error) {
-    toast.error(`Could not open the file: ${errorMessage(error)}`);
+    toast.error(
+      tr(
+        `Could not open the file: ${errorMessage(error)}`,
+        `Не удалось открыть файл: ${t(errorMessage(error))}`,
+      ),
+    );
   }
 }
 
@@ -79,7 +85,7 @@ async function openProjectFromFile(file: File, handle?: FileSystemFileHandle): P
   preview.reset();
   canvas.fit(bedFrame());
   await session.flush();
-  toast.success(`Opened ${project.name}`);
+  toast.success(tr(`Opened ${project.name}`, `Открыт проект «${project.name}»`));
 }
 
 export async function saveProject(): Promise<void> {
@@ -94,9 +100,13 @@ export async function saveProject(): Promise<void> {
     );
     if (!ok) return saveProjectAs();
     editor.dirty = false;
-    toast.success(`Saved ${editor.fileName ?? project.name}`);
+    toast.success(
+      tr(`Saved ${editor.fileName ?? project.name}`, `Сохранено: ${editor.fileName ?? project.name}`),
+    );
   } catch (error) {
-    toast.error(`Could not save: ${errorMessage(error)}`);
+    toast.error(
+      tr(`Could not save: ${errorMessage(error)}`, `Не удалось сохранить: ${t(errorMessage(error))}`),
+    );
   }
 }
 
@@ -113,7 +123,7 @@ export async function saveProjectAs(): Promise<void> {
       editor.fileHandle = outcome.handle;
       editor.fileName = outcome.handle.name;
       editor.dirty = false;
-      toast.success(`Saved ${outcome.handle.name}`);
+      toast.success(tr(`Saved ${outcome.handle.name}`, `Сохранено: ${outcome.handle.name}`));
     } else if (outcome.status === 'downloaded') {
       editor.dirty = false;
       toast.success('Project downloaded');
@@ -121,7 +131,9 @@ export async function saveProjectAs(): Promise<void> {
       toast.error(outcome.reason);
     }
   } catch (error) {
-    toast.error(`Could not save: ${errorMessage(error)}`);
+    toast.error(
+      tr(`Could not save: ${errorMessage(error)}`, `Не удалось сохранить: ${t(errorMessage(error))}`),
+    );
   }
 }
 
@@ -135,7 +147,9 @@ async function pickAndImport(kinds: FileKind[], allow: FileKindId[], id: string)
       allow,
     );
   } catch (error) {
-    toast.error(`Could not import: ${errorMessage(error)}`);
+    toast.error(
+      tr(`Could not import: ${errorMessage(error)}`, `Не удалось импортировать: ${t(errorMessage(error))}`),
+    );
   }
 }
 
@@ -147,7 +161,7 @@ export function importArt(): Promise<void> {
 const ALL_KINDS: FileKindId[] = ['project', 'vector', 'image'];
 
 /**
- * Routes files by kind: projects open, G-code goes to the sender, art is added to the project.
+ * Routes project files to the editor and imports other artwork into the current project.
  * `allow` limits what a command takes (drag and drop takes everything).
  */
 export async function importFiles(
@@ -260,7 +274,10 @@ async function importImage(file: File): Promise<void> {
     ],
     [asset],
   );
-  if (size.clamped) toast.info(`${file.name} was scaled down to fit the bed.`);
+  if (size.clamped)
+    toast.info(
+      tr(`${file.name} was scaled down to fit the bed.`, `Размер ${file.name} уменьшен до рабочей области.`),
+    );
 }
 
 export function printDesign(): void {
