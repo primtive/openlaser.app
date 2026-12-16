@@ -1,18 +1,11 @@
 {
   "name": "libopenlaser",
   "version": "0.2.1",
-  "description": "Drive laser engravers and cutters from the browser: GRBL over Web Serial, LaserPecker over Web Bluetooth, Ruida .rd export, the CAM that turns designs into jobs, and SVG, DXF, image, font and tracing tools to make the designs.",
+  "description": "Graphics, document and engraving toolpath library for InnoEngrave",
   "keywords": [
     "laser",
-    "laser engraver",
-    "laser cutter",
-    "grbl",
-    "ruida",
-    "laserpecker",
+    "engraving",
     "cam",
-    "g-code",
-    "web serial",
-    "web bluetooth",
     "svg",
     "dxf",
     "image tracing"
@@ -43,10 +36,6 @@
       "types": "./dist/cam/index.d.ts",
       "import": "./dist/cam.js"
     },
-    "./machine": {
-      "types": "./dist/machine/index.d.ts",
-      "import": "./dist/machine.js"
-    },
     "./import": {
       "types": "./dist/import/index.d.ts",
       "import": "./dist/import.js"
@@ -72,8 +61,7 @@
   ],
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/dts-extensions.mjs",
-    "test": "vitest run",
-    "prepublishOnly": "npm test && npm run build"
+    "test": "vitest run"
   },
   "dependencies": {
     "clipper2-ts": "2.0.1-18",

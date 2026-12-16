@@ -3,14 +3,14 @@ import { fileURLToPath } from 'node:url';
 
 export const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
 
-/** Skips the tour and forces the file-input fallback so tests can drive file choosers. */
-export async function prepare(page: Page, options: { tour?: boolean } = {}): Promise<void> {
-  await page.addInitScript((showTour) => {
-    if (!showTour) localStorage.setItem('openlaser.tour.v1', 'done');
-    // Remove the File System Access API so tests drive the file-input and download fallbacks.
+/** Authenticated request shares the session cookie with the test browser. */
+export async function prepare(page: Page): Promise<void> {
+  const response = await page.request.post('/api/auth/login', { data: { email: 'editor@example.test' } });
+  expect(response.ok()).toBeTruthy();
+  await page.addInitScript(() => {
     delete window.showOpenFilePicker;
     delete window.showSaveFilePicker;
-  }, options.tour ?? false);
+  });
 }
 
 export async function newProject(page: Page): Promise<void> {
@@ -36,11 +36,21 @@ export async function dragOnCanvas(page: Page, from: [number, number], to: [numb
   await page.mouse.up();
 }
 
-export async function connectVirtual(page: Page): Promise<void> {
-  await page.getByTestId('connect-virtual').click();
-  await expect(page.getByTestId('machine-state')).toHaveText(/ALARM|IDLE/i, { timeout: 15_000 });
-  if (/alarm/i.test((await page.getByTestId('machine-state').textContent()) ?? '')) {
-    await page.getByTestId('unlock').click();
-  }
-  await expect(page.getByTestId('machine-state')).toHaveText(/IDLE/i, { timeout: 10_000 });
+/** Counts marked pixels in the prepared PNG. */
+export async function previewMarks(page: Page): Promise<number> {
+  await page.getByTestId('view-preview').click();
+  const preview = page.getByAltText('Имитация гравировки на карточке');
+  await expect(preview).toBeVisible();
+  return preview.evaluate(async (node: HTMLImageElement) => {
+    await node.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = node.naturalWidth;
+    canvas.height = node.naturalHeight;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(node, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let marks = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] > 0) marks++;
+    return marks;
+  });
 }

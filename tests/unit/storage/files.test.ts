@@ -33,11 +33,11 @@ describe('pickerTypes', () => {
   });
 
   it('merges extensions that share a MIME type and leaves single kinds alone', async () => {
-    const { pickerTypes, GCODE_FILES } = await import('$lib/storage/files');
+    const { pickerTypes } = await import('$lib/storage/files');
     const a = { description: 'A', accept: { 'text/plain': ['.a'] } };
-    expect(pickerTypes([a, GCODE_FILES])[0]!.accept['text/plain']).toEqual(
-      expect.arrayContaining(['.a', '.gcode', '.nc']),
-    );
+    expect(
+      pickerTypes([a, { description: 'B', accept: { 'text/plain': ['.b', '.c'] } }])[0]!.accept['text/plain'],
+    ).toEqual(expect.arrayContaining(['.a', '.b', '.c']));
     expect(pickerTypes([a])).toEqual([a]);
   });
 });

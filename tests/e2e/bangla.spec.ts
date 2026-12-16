@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { newProject, prepare } from './helpers';
+import { newProject, prepare, previewMarks } from './helpers';
 
 const font = (name: string) =>
   readFileSync(new URL(`../../packages/libopenlaser/test/fixtures/fonts/${name}`, import.meta.url));
@@ -41,12 +41,7 @@ test('Bangla text in a Bengali font shapes, outlines and burns', async ({ page }
     .not.toBe(88);
   await expect(page.getByText(/has no letters/)).toHaveCount(0);
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('export-gcode').click(),
-  ]);
-  const gcode = readFileSync(await download.path(), 'utf8');
-  expect(gcode.split('\n').filter((l) => /S\d+/.test(l) && !/S0\b/.test(l)).length).toBeGreaterThan(50);
+  expect(await previewMarks(page)).toBeGreaterThan(50);
 });
 
 test('Bangla in a font without Bangla letters falls back to Noto Sans Bengali, quietly', async ({ page }) => {
@@ -62,11 +57,6 @@ test('Bangla in a font without Bangla letters falls back to Noto Sans Bengali, q
   await expect
     .poll(async () => Number(await page.getByTestId('sel-w').inputValue()), { timeout: 15_000 })
     .not.toBe(88);
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('export-gcode').click(),
-  ]);
-  const gcode = readFileSync(await download.path(), 'utf8');
-  expect(gcode.split('\n').filter((l) => /S\d+/.test(l) && !/S0\b/.test(l)).length).toBeGreaterThan(50);
+  expect(await previewMarks(page)).toBeGreaterThan(50);
   await expect(page.getByText(/has no letters|could not be drawn/)).toHaveCount(0);
 });

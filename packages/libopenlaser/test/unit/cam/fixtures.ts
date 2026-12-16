@@ -10,7 +10,6 @@ import type {
   SceneObject,
   VectorObject,
 } from 'libopenlaser/project/types';
-import type { CompileInput, RasterSource } from 'libopenlaser/cam/types';
 
 const IDENTITY: Mat2D = [1, 0, 0, 1, 0, 0];
 /** Cubic control distance for a quarter circle. */
@@ -150,8 +149,4 @@ export function project(
     assets: {},
     jobSettings: { ...DEFAULT_JOB_SETTINGS, ...jobSettings },
   };
-}
-
-export function compileInput(p: Project, partial: Partial<CompileInput> = {}): CompileInput {
-  return { project: p, assets: new Map<string, RasterSource>(), profile: profile(), ...partial };
 }

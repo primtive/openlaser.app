@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { importFile, newProject, prepare } from './helpers';
+import { importFile, newProject, prepare, previewMarks } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -21,12 +20,7 @@ test('traces an image into vector layers and burns them', async ({ page }) => {
   // The image is replaced by its trace.
   await expect(page.getByTestId('image-inspector')).toBeHidden();
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('export-gcode').click(),
-  ]);
-  const gcode = readFileSync(await download.path(), 'utf8');
-  expect(gcode.split('\n').length).toBeGreaterThan(50);
+  expect(await previewMarks(page)).toBeGreaterThan(50);
 });
 
 test('line art traces to one cut layer and can keep the image', async ({ page }) => {

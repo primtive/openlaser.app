@@ -67,5 +67,3 @@ export function laserTypeDefaults(laserType: MachineProfile['laserType']): Parti
     ? { laserType, constantPower: true, speedUnit: 'mm/s', supportsAirAssist: true }
     : { laserType, constantPower: false, speedUnit: 'mm/min' };
 }
-
-export { MACHINE_PRESETS } from './machine-presets';

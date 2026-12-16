@@ -12,7 +12,7 @@
   import { editor } from '../state/editor.svelte';
   import { canvas } from '../state/canvas.svelte';
   import { boundsOf, selectedObjects } from '../lib/selection';
-  import { bedRectToScreen, bedToScreen, screenToBed, zoomAt, type BedFrame } from './viewport';
+  import { bedRectToScreen, screenToBed, zoomAt, type BedFrame } from './viewport';
   import {
     drawBed,
     drawDashedRect,
@@ -119,6 +119,8 @@
       bed,
       drag,
       guides,
+      hoverHandle,
+      highlighted,
     ];
     invalidate();
   });

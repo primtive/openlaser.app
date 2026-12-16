@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { dragOnCanvas, FIXTURES, newProject, prepare } from './helpers';
+import { dragOnCanvas, FIXTURES, newProject, prepare, previewMarks } from './helpers';
 
 const TTF = readFileSync(
   new URL('../../packages/libopenlaser/test/fixtures/fonts/geist-latin-400-normal.ttf', import.meta.url),
@@ -41,12 +41,7 @@ test('the text tool sets text in a Google Font and burns its outlines', async ({
   await size.press('Enter');
   await expect.poll(async () => Number(await page.getByTestId('sel-h').inputValue())).toBeGreaterThan(12);
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('export-gcode').click(),
-  ]);
-  const gcode = readFileSync(await download.path(), 'utf8');
-  expect(gcode.split('\n').filter((l) => /S\d+/.test(l) && !/S0\b/.test(l)).length).toBeGreaterThan(10);
+  expect(await previewMarks(page)).toBeGreaterThan(50);
 });
 
 test('the shapes tool draws a library shape with editable parameters', async ({ page }) => {
@@ -68,16 +63,6 @@ test('the shapes tool draws a library shape with editable parameters', async ({ 
   await teeth.press('Enter');
   await expect(teeth).toHaveValue('16');
   await expect(page.getByTestId('status-bar')).toContainText('2 objects');
-});
-
-test('the console sits in the side panel and is always visible', async ({ page }) => {
-  await newProject(page);
-  const console = page.getByTestId('console');
-  await expect(console).toBeVisible();
-  const panel = (await page.getByTestId('machine-panel').boundingBox())!;
-  const consoleBox = (await console.boundingBox())!;
-  expect(consoleBox.x).toBeGreaterThanOrEqual(panel.x - 1);
-  expect(consoleBox.y).toBeGreaterThan(panel.y);
 });
 
 async function addText(page: import('@playwright/test').Page) {
@@ -181,7 +166,7 @@ test('edits text in place on the bed', async ({ page }) => {
 
   // Double-click works too, and the editor sits over the text.
   await expect.poll(async () => Number(await page.getByTestId('sel-w').inputValue())).toBeGreaterThan(20);
-  await page.mouse.dblclick(at.x + 8, at.y + 6);
+  await page.mouse.dblclick(at.x + 25, at.y + 22);
   await expect(editor).toBeFocused();
   const overlay = (await editor.boundingBox())!;
   expect(Math.abs(overlay.x - at.x)).toBeLessThan(12);

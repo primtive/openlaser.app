@@ -14,7 +14,6 @@ export default defineConfig({
         geometry: 'src/geometry/index.ts',
         project: 'src/project/index.ts',
         cam: 'src/cam/index.ts',
-        machine: 'src/machine/index.ts',
         import: 'src/import/index.ts',
         fonts: 'src/fonts/index.ts',
         shapes: 'src/shapes/index.ts',

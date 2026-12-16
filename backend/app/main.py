@@ -552,7 +552,7 @@ async def duplicate_job(job_id: str, user: User):
     with engine.begin() as db:
         old = get_job(db, job_id)
         old_artifacts = dict(db.execute(select(artifacts.c.kind, artifacts.c.asset_id)
-                                        .where(artifacts.c.job_id == job_id)).tuples().all())
+                                        .where(artifacts.c.job_id == job_id)).all())
         new_id = key()
         manifest = json.loads(path_for(old_artifacts["manifest"]).read_bytes())
         manifest["id"] = new_id

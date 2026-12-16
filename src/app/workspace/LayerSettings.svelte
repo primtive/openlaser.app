@@ -81,7 +81,6 @@
     {/each}
   </div>
 
-
   {#if mismatched}
     <p class="note">
       {layer.mode === 'image' ? 'Vectors on this layer are skipped.' : 'Images on this layer are skipped.'}
@@ -326,7 +325,6 @@
     </div>
   {/if}
 
-
   {#if profiles.active.supportsAirAssist}
     <Toggle
       label="Air assist"
@@ -349,7 +347,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-
 
   .toggles {
     display: flex;

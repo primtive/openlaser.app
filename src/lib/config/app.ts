@@ -15,4 +15,4 @@ export const PROJECT_MIME = 'application/x-openlaser-project';
 /** Machine profiles are plain JSON files. */
 export const MACHINE_EXTENSION = '.json';
 
-export { GCODE_EXTENSIONS, IMAGE_EXTENSIONS } from 'libopenlaser/import';
+export { IMAGE_EXTENSIONS } from 'libopenlaser/import';

@@ -36,15 +36,15 @@ describe('defaultLayer', () => {
     const layer = defaultLayer({ id: 'c', mode: 'image', power: 70 });
     expect(layer).toMatchObject({ speed: 2400, power: 70, minPower: 0, color: '#B794F6' });
     expect(layer.image).toEqual({
-      dpi: 254,
-      algorithm: 'floyd-steinberg',
+      dpi: 508,
+      algorithm: 'jarvis',
       threshold: 128,
       brightness: 0,
       contrast: 0,
       gamma: 1,
       invert: false,
       bidirectional: true,
-      overscan: 2.5,
+      overscan: 0,
       scanAngle: 0,
       passThrough: false,
     });

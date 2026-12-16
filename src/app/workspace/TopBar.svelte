@@ -17,15 +17,7 @@
   import * as actions from '../actions';
 
   const saveState = $derived(
-    session.autosave === 'error'
-        ? 'Save failed'
-        : editor.dirty
-          ? editor.fileName
-            ? 'Unsaved changes'
-            : session.autosave === 'pending'
-              ? 'Saving…'
-              : 'Saved'
-          : 'Saved',
+    session.autosave === 'error' ? 'Save failed' : session.autosave === 'pending' ? 'Saving…' : 'Saved',
   );
 
   let editingName = $state(false);
@@ -120,7 +112,8 @@
         </button>
       {/if}
     {/if}
-    <span class="save-state" title={session.error} class:warn={session.autosave === 'error'}>{saveState}</span>
+    <span class="save-state" title={session.error} class:warn={session.autosave === 'error'}>{saveState}</span
+    >
   </div>
 
   <div class="group">
@@ -185,8 +178,12 @@
       onclick={() => (editor.view = 'preview')}
       data-testid="view-preview">Preview</button
     >
-    <button type="button" aria-pressed={editor.view === 'raster'} onclick={() => editor.view = 'raster'}>Raster</button>
-    <button type="button" aria-pressed={editor.view === 'machine'} onclick={() => editor.view = 'machine'}>Machine</button>
+    <button type="button" aria-pressed={editor.view === 'raster'} onclick={() => (editor.view = 'raster')}
+      >Raster</button
+    >
+    <button type="button" aria-pressed={editor.view === 'machine'} onclick={() => (editor.view = 'machine')}
+      >Machine</button
+    >
   </div>
   <button type="button" class="icon-btn" aria-label="Help" title="Help" onclick={() => route.go('help')}>
     <CircleHelp size={18} />

@@ -35,7 +35,8 @@
   <section>
     <h2>How it works</h2>
     <p>
-      InnoEngrave uses the MIT-licensed OpenLaser editor. Projects and the print queue are shared through your local server.
+      InnoEngrave uses the MIT-licensed OpenLaser editor. Projects and the print queue are shared through your
+      local server.
     </p>
   </section>
 

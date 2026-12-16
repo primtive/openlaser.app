@@ -129,9 +129,7 @@ export class Editor {
   }
 
   newProject(machineProfileId: Id | null, name = 'Untitled'): void {
-    const next = createProject({ name, machineProfileId });
-    this.open({ ...next, card: defaultCard, layers: next.layers.map(layer =>
-      ({ ...layer, speed: 12_000, power: 30, passes: 1, line: { kerfOffset: 0 } })) });
+    this.open({ ...createProject({ name, machineProfileId }), card: defaultCard });
   }
 
   close(): void {
@@ -208,7 +206,8 @@ export class Editor {
       ? (LAYER_PALETTE.find((p) => !used.has(p.color.toLowerCase()))?.color ?? preferred)
       : preferred;
     const count = (this.project?.layers.filter((l) => l.mode === mode).length ?? 0) + 1;
-    const base = defaultLayer({ id: makeId(), mode, color: pick });
+    const base = defaultLayer({ id: makeId(), mode, color: pick, speed: 12_000, power: 30 });
+    if (base.image && this.project?.card) base.image = { ...base.image, dpi: this.project.card.dpi };
     return { ...base, name: count > 1 ? `${base.name} ${count}` : base.name };
   }
 }

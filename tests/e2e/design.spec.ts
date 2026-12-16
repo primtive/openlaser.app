@@ -58,14 +58,16 @@ test('imports a DXF in its units with layer colors', async ({ page }) => {
   await expect(page.getByTestId('status-bar')).toContainText('2 objects');
 });
 
-test('previews the job and scrubs through it', async ({ page }) => {
+test('previews the job on the card and in the machine field', async ({ page }) => {
   await newProject(page);
   await page.getByTestId('tool-ellipse').click();
   await dragOnCanvas(page, [0.4, 0.4], [0.6, 0.6]);
   await page.getByTestId('view-preview').click();
-  await expect(page.getByTestId('preview-lines')).not.toContainText('0 / 0', { timeout: 15_000 });
-  await page.getByTestId('preview-scrubber').fill('3');
-  await expect(page.getByTestId('preview-lines')).toContainText('/');
+  await expect(page.getByAltText('Имитация гравировки на карточке')).toBeVisible();
+  await page.getByRole('button', { name: 'Raster' }).click();
+  await expect(page.getByText('1720 × 1080 px')).toBeVisible();
+  await page.getByRole('button', { name: 'Machine', exact: true }).click();
+  await expect(page.getByAltText('Карточка по центру рабочего поля')).toBeVisible();
 });
 
 test('keyboard shortcuts stay out of text fields', async ({ page }) => {
@@ -120,11 +122,11 @@ test('fine-grained fields have up/down carets that step the value', async ({ pag
   // One press is one undo step.
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => Number(await w.inputValue())).toBeCloseTo(start + 0.1, 3);
-  // Whole-number fields step too.
+  // Speed fields step in millimetres per second.
   const speed = page.getByTestId('layer-speed');
   const before = Number(await speed.inputValue());
   await page.getByTestId('layer-speed-up').click();
-  await expect.poll(async () => Number(await speed.inputValue())).toBe(before + 10);
+  await expect.poll(async () => Number(await speed.inputValue())).toBe(before + 1);
 });
 
 test('power has a preset dropdown and still takes typed values', async ({ page }) => {
@@ -233,7 +235,7 @@ test('the Image tool sits with the other tools and takes SVG and images', async 
   await expect(page.getByTestId('empty-hint')).toContainText('drop files here');
 });
 
-test('Open takes projects and G-code only', async ({ page }) => {
+test('Open takes .olaser projects', async ({ page }) => {
   await newProject(page);
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
@@ -241,7 +243,7 @@ test('Open takes projects and G-code only', async ({ page }) => {
   ]);
   const accept = (await chooser.element().getAttribute('accept')) ?? '';
   expect(accept).toContain('.olaser');
-  expect(accept).toContain('.gcode');
+  expect(accept).not.toContain('.gcode');
   expect(accept).not.toContain('.svg');
   expect(accept).not.toContain('.png');
 });

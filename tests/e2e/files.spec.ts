@@ -14,7 +14,7 @@ test('saves a project as .olaser and opens it again', async ({ page }) => {
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.keyboard.press('ControlOrMeta+s'),
+    page.keyboard.press('ControlOrMeta+Shift+s'),
   ]);
   expect(download.suggestedFilename()).toBe('Coaster set.olaser');
   const path = await download.path();
@@ -27,7 +27,7 @@ test('saves a project as .olaser and opens it again', async ({ page }) => {
     page.waitForEvent('filechooser'),
     page.keyboard.press('ControlOrMeta+o'),
   ]);
-  await chooser.setFiles(path);
+  await chooser.setFiles({ name: download.suggestedFilename(), mimeType: 'application/x-openlaser-project', buffer: readFileSync(path) });
   await expect(page.getByTestId('project-name')).toHaveText('Coaster set');
   await expect(page.getByTestId('status-bar')).toContainText('1 object');
 });
@@ -36,23 +36,10 @@ test('reload restores the open project', async ({ page }) => {
   await newProject(page);
   await page.getByTestId('tool-ellipse').click();
   await dragOnCanvas(page, [0.4, 0.4], [0.55, 0.55]);
-  await expect(page.getByText('Saved in browser')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 10_000 });
   await page.reload();
   await expect(page.getByTestId('workspace')).toBeVisible();
   await expect(page.getByTestId('status-bar')).toContainText('1 object');
-});
-
-test('exports G-code', async ({ page }) => {
-  await newProject(page);
-  await page.getByTestId('tool-rect').click();
-  await dragOnCanvas(page, [0.4, 0.4], [0.5, 0.5]);
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('export-gcode').click(),
-  ]);
-  expect(download.suggestedFilename()).toBe('Untitled.gcode');
-  const text = readFileSync(await download.path(), 'utf8');
-  expect(text.startsWith('G90\nG21\nM4 S0')).toBe(true);
 });
 
 test('native pickers open on a filter that accepts every kind they take', async ({ page }) => {
@@ -75,5 +62,5 @@ test('native pickers open on a filter that accepts every kind they take', async 
     ).pickerOptions.map((o) => Object.values(o.types[0]!.accept).flat()),
   );
   expect(firstFilters[0]).toEqual(expect.arrayContaining(['.svg', '.dxf', '.png', '.jpg', '.jpeg', '.webp']));
-  expect(firstFilters[1]).toEqual(expect.arrayContaining(['.olaser', '.gcode', '.nc']));
+  expect(firstFilters[1]).toEqual(expect.arrayContaining(['.olaser']));
 });

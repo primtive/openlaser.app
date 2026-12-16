@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/innoengrave]
   pull_request:
 
 jobs:
@@ -15,10 +15,16 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - uses: astral-sh/setup-uv@v6
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
-      # End-to-end tests run locally before pushing to main (see CLAUDE.md).
       - run: pnpm build
-      - run: pnpm lib:build
+      - run: pnpm --filter libopenlaser build
+      - run: uv sync --locked --extra balor
+        working-directory: backend
+      - run: PYTHONPATH=. uv run --locked --extra balor pytest -q
+        working-directory: backend
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e

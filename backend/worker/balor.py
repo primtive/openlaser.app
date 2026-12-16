@@ -3,6 +3,7 @@ import json
 import os
 import struct
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 
@@ -36,6 +37,11 @@ def transform(device, x, y, width, height, field):
 
 
 def run(manifest, profile, mock=False):
+    with TemporaryDirectory(prefix="innoengrave-balor-") as settings:
+        return run_balor(manifest, profile, mock, settings)
+
+
+def run_balor(manifest, profile, mock, settings):
     if not mock:
         require_commissioned(profile)
     from meerk40t import main, internal_plugins
@@ -43,7 +49,7 @@ def run(manifest, profile, mock=False):
     from meerk40t.balormk.mock_connection import MockConnection
     from meerk40t.kernel import Kernel
 
-    kernel = Kernel(main.APPLICATION_NAME, main.APPLICATION_VERSION, main.APPLICATION_NAME,
+    kernel = Kernel(settings, main.APPLICATION_VERSION, "innoengrave",
                     ansi=False, ignore_settings=True)
     kernel.args = main.parser.parse_args(["-z", "-Z", "-p", "-X", "-A"])
     kernel.add_plugin(internal_plugins.plugin)
@@ -75,7 +81,12 @@ def run(manifest, profile, mock=False):
         if mock:
             if not isinstance(controller.connection, MockConnection):
                 raise RuntimeError("Expected MockConnection")
-            controller.connection.set_implied_response(struct.pack("<4H", 0, 0, 0, 0x20))
+            connection = controller.connection
+            def write(index, packet):
+                if not connection.is_open(index) or len(packet) not in {12, 3072}:
+                    raise ConnectionError("Invalid mock packet")
+                connection.set_implied_response(struct.pack("<4H", 0, 0, 0, 0x20))
+            connection.write = write
 
         width, height = manifest["width"], manifest["height"]
         controller.program_mode()

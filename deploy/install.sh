@@ -8,9 +8,10 @@ test -f config/machine.json || cp app/profiles/lassard-f254/machine.json config/
 cp app/compose.yaml compose.yaml
 docker compose build
 docker compose up -d --wait
-python3 -m venv worker-env
-worker-env/bin/python -m pip install uv
-UV_PROJECT_ENVIRONMENT=/srv/innoengrave/worker-env worker-env/bin/uv sync --project app/backend --locked --no-dev --extra balor
+mkdir -p bin
+docker cp innoengrave-api:/usr/local/bin/uv bin/uv
+bin/uv venv --allow-existing --python /usr/bin/python3 worker-env
+UV_PROJECT_ENVIRONMENT=/srv/innoengrave/worker-env bin/uv sync --project app/backend --locked --no-dev --extra balor
 sudo install -m 644 app/deploy/udev/80-innoengrave-jcz.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo install -m 644 app/deploy/systemd/innoengrave-worker.service /etc/systemd/system/
