@@ -20,7 +20,6 @@ import {
   IMAGE_FILES,
   VECTOR_FILES,
   type FileKind,
-  GCODE_FILES,
   PROJECT_FILES,
   extensionOf,
   openFiles,
@@ -30,12 +29,9 @@ import {
 } from '$lib/storage/files';
 import { errorMessage, reportError } from '$lib/ui/errors';
 import { toast } from '$lib/ui/toasts.svelte';
-import { parseGcodeInWorker } from './lib/cam-client';
 import { baseName } from './lib/file-name';
-import { activeAdapter, DEFAULT_ADAPTER } from './machines/registry';
-import { exportGcode } from './machines/grbl/export';
 import { imagePlacement, placeCentered } from './lib/placement';
-import { commandFor, fileKind, looksLikeProject, type FileKindId } from './lib/file-kind';
+import { commandFor, fileKind, type FileKindId } from './lib/file-kind';
 import { boundsOf } from './lib/selection';
 import { canvas } from './state/canvas.svelte';
 import { editor } from './state/editor.svelte';
@@ -54,6 +50,7 @@ function bedFrame() {
 export function newProject(name?: string): void {
   if (editor.project) void session.flush();
   editor.newProject(profiles.active.id, name);
+  session.cloud = null;
   preview.reset();
   canvas.fit(bedFrame());
 }
@@ -63,40 +60,12 @@ export function closeDocument(): void {
   editor.close();
   preview.reset();
   void session.rememberOpen(null);
-  void session.refreshRecents();
 }
 
-export async function openRecent(id: Id): Promise<void> {
-  try {
-    const project = await session.openRecent(id);
-    if (!project) {
-      toast.error('That project is no longer stored in this browser.');
-      await session.forget(id);
-      return;
-    }
-    editor.open(project);
-    session.markSaved(project);
-    preview.reset();
-    canvas.fit(bedFrame());
-  } catch (error) {
-    toast.error(`Could not open the project: ${errorMessage(error)}`);
-  }
-}
-
-/** Open: .olaser projects and G-code files. Images (SVG included) come in through the Image tool. */
 export async function openFile(): Promise<void> {
   try {
-    const [opened] = await openFiles([PROJECT_FILES, GCODE_FILES], { id: 'projects' });
-    if (!opened) return;
-    const kind = fileKind(opened.name);
-    if (kind === 'project' || kind === 'gcode') {
-      await importFiles([{ file: opened.file, handle: opened.handle }], ['project', 'gcode']);
-      return;
-    }
-    // A file that lost its extension: projects are zips (or openlaser JSON); anything else is G-code text.
-    const head = new Uint8Array(await opened.file.slice(0, 64).arrayBuffer());
-    if (looksLikeProject(head)) await openProjectFromFile(opened.file, opened.handle);
-    else await openGcodeText(opened.name, await opened.file.text());
+    const [opened] = await openFiles([PROJECT_FILES], { id: 'projects' });
+    if (opened) await openProjectFromFile(opened.file, opened.handle);
   } catch (error) {
     toast.error(`Could not open the file: ${errorMessage(error)}`);
   }
@@ -105,17 +74,18 @@ export async function openFile(): Promise<void> {
 async function openProjectFromFile(file: File, handle?: FileSystemFileHandle): Promise<void> {
   const project = await deserializeProject(new Uint8Array(await file.arrayBuffer()));
   if (editor.project) await session.flush();
-  editor.open(project, { name: file.name, handle: handle ?? null });
+  editor.open({ ...project, id: makeId() }, { name: file.name, handle: handle ?? null });
+  session.cloud = null;
   preview.reset();
   canvas.fit(bedFrame());
-  await session.flush(project);
+  await session.flush();
   toast.success(`Opened ${project.name}`);
 }
 
 export async function saveProject(): Promise<void> {
   const project = editor.project;
   if (!project) return;
-  if (!editor.fileHandle) return saveProjectAs();
+  if (!editor.fileHandle) return session.flush(project);
   try {
     const bytes = await serializeProject(project);
     const ok = await writeToHandle(
@@ -174,7 +144,7 @@ export function importArt(): Promise<void> {
   return pickAndImport([VECTOR_FILES, IMAGE_FILES], ['vector', 'image'], 'art');
 }
 
-const ALL_KINDS: FileKindId[] = ['project', 'gcode', 'vector', 'image'];
+const ALL_KINDS: FileKindId[] = ['project', 'vector', 'image'];
 
 /**
  * Routes files by kind: projects open, G-code goes to the sender, art is added to the project.
@@ -192,7 +162,6 @@ export async function importFiles(
         continue;
       }
       if (kind === 'project') await openProjectFromFile(file, handle);
-      else if (kind === 'gcode') await openGcodeText(file.name, await file.text());
       else if (kind === 'vector') await beginVectorImport(file.name, await file.text());
       else await importImage(file);
     } catch (error) {
@@ -294,33 +263,6 @@ async function importImage(file: File): Promise<void> {
   if (size.clamped) toast.info(`${file.name} was scaled down to fit the bed.`);
 }
 
-export async function openGcodeFile(): Promise<void> {
-  try {
-    const [opened] = await openFiles([GCODE_FILES], { id: 'gcode' });
-    if (opened) await openGcodeText(opened.name, await opened.file.text());
-  } catch (error) {
-    toast.error(`Could not open the G-code file: ${errorMessage(error)}`);
-  }
-}
-
-export async function openGcodeText(name: string, text: string): Promise<void> {
-  const parsed = await parseGcodeInWorker(text, profiles.active.maxS);
-  if (editor.project) await session.flush();
-  editor.openGcode({ name, lines: parsed.lines, moves: parsed.moves });
-  preview.reset();
-  if (parsed.moves.bounds) canvas.fitTo(bedFrame(), parsed.moves.bounds);
-  if (parsed.longLines.length) {
-    toast.warning(`${parsed.longLines.length} lines are 80 characters or longer. GRBL rejects them.`);
-  }
-}
-
-// ------------------------------------------------------------------ export and print
-
-/** Export in the selected machine's format. An opened G-code file stays G-code, whatever the machine. */
-export function exportJob(): Promise<void> {
-  return editor.project ? activeAdapter().exportJob() : exportGcode();
-}
-
 export function printDesign(): void {
   if (!editor.project || editor.project.objects.length === 0) {
     toast.info('Add something to the bed to print a template.');
@@ -347,23 +289,6 @@ export function zoomToSelection(): void {
   else canvas.fit(bedFrame());
 }
 
-// ------------------------------------------------------------------ machine
-
-/** Start screen: a blank project to work in, unless one is open. */
-export function ensureDocument(): void {
-  if (!editor.hasDocument) newProject();
-}
-
-/** Start screen: a blank project and the selected machine's virtual device. */
-export async function startWithVirtualMachine(): Promise<void> {
-  ensureDocument();
-  // Machines without a live link (Ruida) fall back to the default machine, as before.
-  const live = activeAdapter().live ?? DEFAULT_ADAPTER.live;
-  const transport = live?.transports.find((t) => t.virtual);
-  if (live && transport) await live.session.connect(transport.kind);
-}
-
-/** Opens the Trace dialog for the selected image (or the only image when nothing is selected). */
 export function traceSelectedImage(): void {
   const project = editor.project;
   if (!project) return;

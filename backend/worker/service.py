@@ -19,7 +19,8 @@ log = logging.getLogger("innoengrave.worker")
 
 
 def device_identity(node):
-    return node.get("ID_VENDOR_ID") == "9588" and node.get("ID_MODEL_ID") == "9899"
+    return (node.get("PRODUCT", "").lower().split("/")[:2] == ["9588", "9899"] or
+            node.get("ID_VENDOR_ID") == "9588" and node.get("ID_MODEL_ID") == "9899")
 
 
 def probe():
@@ -131,7 +132,7 @@ class Worker:
         monitor.filter_by("usb", device_type="usb_device")
         monitor.start()
         known = {node.sys_path for node in pyudev.Context().list_devices(subsystem="usb", DEVTYPE="usb_device")
-                 if node.attributes.asstring("idVendor") == "9588" and node.attributes.asstring("idProduct") == "9899"}
+                 if node.attributes.get("idVendor") == b"9588" and node.attributes.get("idProduct") == b"9899"}
 
         def handle():
             while node := monitor.poll(timeout=0):

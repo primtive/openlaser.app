@@ -10,7 +10,7 @@ from hashlib import sha256
 from io import BytesIO
 from typing import Annotated, Literal
 
-from fastapi import Body, Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
@@ -44,7 +44,7 @@ async def follow_machine():
         writer = None
         try:
             reader, writer = await asyncio.open_unix_connection(
-                os.getenv("INNO_WORKER_SOCKET", "/run/innoengrave/status.sock"))
+                os.getenv("INNO_WORKER_SOCKET", "/run/innoengrave/status/status.sock"))
             while raw := await reader.readline():
                 machine.update(json.loads(raw))
                 publish()

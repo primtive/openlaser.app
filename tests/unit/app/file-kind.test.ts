@@ -4,7 +4,7 @@ import { commandFor, fileKind } from '$app/lib/file-kind';
 describe('file kinds', () => {
   it('classifies by extension', () => {
     expect(fileKind('coasters.olaser')).toBe('project');
-    expect(fileKind('job.NC')).toBe('gcode');
+    expect(fileKind('job.NC')).toBeNull();
     expect(fileKind('logo.svg')).toBe('vector');
     expect(fileKind('photo.avif')).toBe('image');
     expect(fileKind('notes.pdf')).toBeNull();
@@ -16,7 +16,7 @@ describe('file kinds', () => {
   });
 
   it('names the command for each kind', () => {
-    expect(commandFor('gcode')).toBe('Open');
+    expect(commandFor('project')).toBe('Open');
     expect(commandFor('vector')).toBe('the Image tool');
     expect(commandFor('image')).toBe('the Image tool');
   });

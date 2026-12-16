@@ -15,19 +15,13 @@
     { name: 'fflate', license: 'MIT', url: 'https://github.com/101arrowz/fflate' },
     { name: 'HarfBuzz (harfbuzzjs)', license: 'MIT', url: 'https://github.com/harfbuzz/harfbuzzjs' },
     { name: 'idb', license: 'ISC', url: 'https://github.com/jakearchibald/idb' },
-    { name: 'Ruida job format (from MeerK40t)', license: 'MIT', url: 'https://github.com/meerk40t/meerk40t' },
-    {
-      name: 'LaserPecker protocol notes (nerdocs), implemented independently',
-      license: 'Reference',
-      url: 'https://github.com/nerdocs/pyrograph/blob/main/docs/protocol.md',
-    },
-    { name: 'GRBL error and alarm text', license: 'GPL-3.0 docs', url: 'https://github.com/gnea/grbl' },
   ];
 </script>
 
 <PageShell title="About">
   <div class="hero">
-    <Logo size={56} fontSize={40} domain />
+    <Logo size={56} />
+    <strong>InnoEngrave</strong>
     <p class="tagline">{APP_TAGLINE}</p>
     <p class="mono muted">Version {APP_VERSION} · MIT license</p>
   </div>
@@ -41,9 +35,7 @@
   <section>
     <h2>How it works</h2>
     <p>
-      openlaser runs entirely in your browser. Designs, toolpaths and G-code are computed on your computer,
-      and the app talks to your laser over Web Serial. Projects stay in your browser storage and in the files
-      you save.
+      InnoEngrave uses the MIT-licensed OpenLaser editor. Projects and the print queue are shared through your local server.
     </p>
   </section>
 

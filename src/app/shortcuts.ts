@@ -6,7 +6,6 @@
 import { isTypingTarget, matches, ownsArrowKeys } from './lib/keys';
 import { editor } from './state/editor.svelte';
 import { canvas } from './state/canvas.svelte';
-import { connectedSession } from './machines/registry';
 import { route } from './state/route.svelte';
 import { currentBed } from './state/work-area';
 import { ui } from './state/ui.svelte';
@@ -40,17 +39,8 @@ function bed() {
 }
 
 export const SHORTCUTS: Shortcut[] = [
-  {
-    keys: ['Escape'],
-    label: 'Stop the job',
-    group: 'Machine',
-    global: true,
-    when: () => connectedSession()?.canStop ?? false,
-    run: () => void connectedSession()?.stop(),
-  },
-
   { keys: ['Mod+N'], label: 'New project', group: 'File', run: () => actions.newProject() },
-  { keys: ['Mod+O'], label: 'Open project or G-code', group: 'File', run: () => void actions.openFile() },
+  { keys: ['Mod+O'], label: 'Open project', group: 'File', run: () => void actions.openFile() },
   {
     keys: ['Mod+S'],
     label: 'Save project',
@@ -66,13 +56,6 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => void actions.saveProjectAs(),
   },
   { keys: ['Mod+I'], label: 'Import image or SVG', group: 'File', run: () => void actions.importArt() },
-  {
-    keys: ['Mod+E'],
-    label: 'Export job (G-code or .rd)',
-    group: 'File',
-    when: () => editor.hasDocument,
-    run: () => void actions.exportJob(),
-  },
   {
     keys: ['Mod+P'],
     label: 'Print template',
@@ -291,7 +274,7 @@ export function handleKeydown(event: KeyboardEvent): boolean {
 
 export function installShortcuts(): () => void {
   const listener = (event: KeyboardEvent) => {
-    if (event.defaultPrevented && !(event.key === 'Escape' && connectedSession()?.canStop)) return;
+    if (event.defaultPrevented) return;
     handleKeydown(event);
   };
   // Capture phase, so Stop wins over any component handling Escape.

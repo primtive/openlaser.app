@@ -2,24 +2,17 @@
  * Editor state: the open project, selection, tools and undo history. Every project mutation goes
  * through `commit`, which records an undo step and marks the document dirty.
  */
-import type { MoveList } from 'libopenlaser/cam';
 import { defaultLayer, LAYER_PALETTE, MODE_COLORS } from 'libopenlaser/project';
 import { createProject } from 'libopenlaser/project';
 import { History } from 'libopenlaser/project';
 import { makeId } from 'libopenlaser/project';
 import * as ops from 'libopenlaser/project';
+import { defaultCard } from '../engraving/card';
 import { keepsAspectByDefault } from '../lib/selection';
 import type { Anchor, Asset, Id, Layer, LayerMode, Project, SceneObject } from 'libopenlaser/project';
 
 export type Tool = 'select' | 'pan' | 'rect' | 'ellipse' | 'shape' | 'text' | 'measure';
-export type ViewMode = 'design' | 'preview';
-
-/** A G-code file opened in sender mode: it bypasses design and CAM. */
-export interface GcodeDocument {
-  name: string;
-  lines: string[];
-  moves: MoveList;
-}
+export type ViewMode = 'design' | 'preview' | 'raster' | 'machine';
 
 export class Editor {
   project = $state.raw<Project | null>(null);
@@ -45,7 +38,6 @@ export class Editor {
     this.aspectChoice = { selection: [...this.selection].sort().join(' '), keep };
   }
   view = $state<ViewMode>('design');
-  gcode = $state.raw<GcodeDocument | null>(null);
   /** Changes since the last save to a file. */
   dirty = $state(false);
   fileName = $state<string | null>(null);
@@ -69,7 +61,7 @@ export class Editor {
   }
 
   get hasDocument(): boolean {
-    return this.project !== null || this.gcode !== null;
+    return this.project !== null;
   }
 
   /** Applies a pure project operation as one undoable step. */
@@ -125,7 +117,6 @@ export class Editor {
 
   open(project: Project, file: { name?: string | null; handle?: FileSystemFileHandle | null } = {}): void {
     this.project = project;
-    this.gcode = null;
     this.selection = new Set();
     this.activeLayerId = project.layers[0]?.id ?? null;
     this.history.clear();
@@ -138,24 +129,13 @@ export class Editor {
   }
 
   newProject(machineProfileId: Id | null, name = 'Untitled'): void {
-    this.open(createProject({ name, machineProfileId }));
-  }
-
-  openGcode(doc: GcodeDocument): void {
-    this.project = null;
-    this.gcode = doc;
-    this.selection = new Set();
-    this.history.clear();
-    this.historyTick++;
-    this.dirty = false;
-    this.fileName = doc.name;
-    this.fileHandle = null;
-    this.view = 'preview';
+    const next = createProject({ name, machineProfileId });
+    this.open({ ...next, card: defaultCard, layers: next.layers.map(layer =>
+      ({ ...layer, speed: 12_000, power: 30, passes: 1, line: { kerfOffset: 0 } })) });
   }
 
   close(): void {
     this.project = null;
-    this.gcode = null;
     this.selection = new Set();
     this.history.clear();
     this.historyTick++;

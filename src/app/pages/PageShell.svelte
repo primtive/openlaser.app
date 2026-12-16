@@ -5,8 +5,6 @@
   import GithubMark from '$lib/ui/GithubMark.svelte';
   import { REPO_URL } from '$lib/config/app';
   import { route } from '../state/route.svelte';
-  import { connectedSession } from '../machines/registry';
-  import StopButton from '../machine/StopButton.svelte';
 
   let { title, children }: { title: string; children: Snippet } = $props();
 </script>
@@ -27,10 +25,6 @@
       title="GitHub"><GithubMark /></a
     >
   </header>
-  {#if connectedSession()}
-    <!-- Stop stays reachable on every screen while a machine is connected. -->
-    <div class="stop-strip"><StopButton /></div>
-  {/if}
   <main>
     <h1>{title}</h1>
     {@render children()}
@@ -62,15 +56,6 @@
 
   .spacer {
     flex: 1;
-  }
-
-  .stop-strip {
-    position: sticky;
-    top: var(--ol-topbar-h);
-    padding: 8px 16px;
-    background: var(--ol-surface);
-    border-bottom: 1px solid var(--ol-border);
-    z-index: 1;
   }
 
   main {

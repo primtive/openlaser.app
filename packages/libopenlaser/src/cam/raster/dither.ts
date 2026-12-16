@@ -1,3 +1,4 @@
+import { threeTone } from './three-tone';
 import type { DitherAlgorithm } from '../../project/types';
 
 /**
@@ -142,6 +143,8 @@ export function burnLevels(
       return thresholdLevels(tone, threshold);
     case 'ordered':
       return orderedLevels(tone, width, height);
+    case 'three-tone':
+      return threeTone(tone.map((v) => 255 - v), width, height);
     case 'grayscale':
       return grayscaleLevels(tone);
     default:

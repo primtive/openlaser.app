@@ -22,6 +22,9 @@ export interface Project {
   objects: SceneObject[];
   assets: Record<Id, Asset>;
   jobSettings: JobSettings;
+  card?: { width: number; height: number; dpi: number; frequency: number; preset: string;
+    calibration?: { field: number; swapXY: boolean; flipX: boolean; flipY: boolean;
+      scale: [number, number]; bulge: [number, number]; trapezoid: [number, number] } };
   /**
    * The home corner the objects were laid out for. When the machine's differs, the design is
    * mirrored to match, so it reads the same on screen (see `project/orientation.ts`). Missing on
@@ -74,7 +77,7 @@ export interface FillSettings {
 }
 
 export type DitherAlgorithm =
-  'threshold' | 'floyd-steinberg' | 'atkinson' | 'jarvis' | 'stucki' | 'ordered' | 'grayscale';
+  'threshold' | 'floyd-steinberg' | 'atkinson' | 'jarvis' | 'stucki' | 'ordered' | 'grayscale' | 'three-tone';
 
 export interface ImageSettings {
   /** Line density; interval = 25.4 / dpi. */

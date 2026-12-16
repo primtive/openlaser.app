@@ -49,7 +49,7 @@ export function powerTable(
   const table = new Float64Array(256);
   for (let level = 1; level < 256; level++) {
     table[level] =
-      algorithm === 'grayscale'
+      (algorithm === 'grayscale' || algorithm === 'three-tone')
         ? Math.round((layer.minPower + ((layer.power - layer.minPower) * level) / 255) * 100) / 100
         : layer.power;
   }

@@ -2,10 +2,10 @@
 export const APP_NAME = 'openlaser';
 export const APP_DOMAIN = 'openlaser.app';
 export const APP_URL = 'https://openlaser.app';
-export const APP_TAGLINE = 'Laser control in your browser. Free, open source, and it works offline.';
+export const APP_TAGLINE = 'Card engraving editor. Free, open source, and it works offline.';
 export const APP_VERSION: string = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
 
-export const REPO_URL = 'https://github.com/theanam/openlaser.app';
+export const REPO_URL = 'https://github.com/primtive/openlaser.app';
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const CONTACT_EMAIL = 'anam.ahmed.a@gmail.com';
 

@@ -11,15 +11,11 @@
   import type { Id, SceneObject } from 'libopenlaser/project';
   import { editor } from '../state/editor.svelte';
   import { canvas } from '../state/canvas.svelte';
-  import { preview } from '../state/preview.svelte';
-  import { machine } from '../state/machine.svelte';
   import { boundsOf, selectedObjects } from '../lib/selection';
   import { bedRectToScreen, bedToScreen, screenToBed, zoomAt, type BedFrame } from './viewport';
   import {
     drawBed,
     drawDashedRect,
-    drawLaserHead,
-    drawJobGhost,
     drawObjectHighlight,
     drawObjects,
     drawRulers,
@@ -29,7 +25,6 @@
   import { drawGuides, drawMeasure, drawSelection, drawShapeGhost, drawSizeLabel } from './overlays';
   import { SNAP_PX, snapMove, translateRect, type Guide } from './guides';
   import { hitObject } from './hit-test';
-  import { drawPreview, headAt, previewGeometry } from './preview-render';
   import {
     angleAround,
     handlesFor,
@@ -88,7 +83,7 @@
   let drag = $state.raw<Drag | null>(null);
   let guides = $state.raw<Guide[]>([]);
 
-  const designing = $derived(editor.view === 'design' && editor.project !== null && editor.gcode === null);
+  const designing = $derived(editor.view === 'design' && editor.project !== null);
   const selection = $derived(
     editor.project && designing ? selectedObjects(editor.project, editor.selection) : [],
   );
@@ -116,7 +111,6 @@
       editor.project,
       editor.selection,
       editor.view,
-      editor.gcode,
       canvas.view,
       canvas.size,
       canvas.measure,
@@ -126,7 +120,6 @@
       drag,
       guides,
     ];
-    void [preview.result, preview.scrub, machine.headPosition, machine.jobOffset, hoverHandle, highlighted];
     invalidate();
   });
 
@@ -145,22 +138,7 @@
     drawBed(ctx, canvas.view, bed, palette, canvas.size);
 
     const project = editor.project;
-    const moves = editor.gcode?.moves ?? (editor.view === 'preview' ? preview.result?.moves : undefined);
-    if (editor.view === 'preview' || editor.gcode) {
-      if (moves) {
-        const geometry = previewGeometry(moves);
-        const upTo = preview.scrub ?? moves.count;
-        drawPreview(ctx, geometry, upTo, canvas.view, bed, {
-          burnLow: palette.signalSoft,
-          burnHigh: palette.signal,
-          travel: palette.beam,
-        });
-        if (preview.scrub !== null) {
-          const at = headAt(moves, upTo);
-          if (at) drawLaserHead(ctx, bedToScreen(canvas.view, bed, at), palette);
-        }
-      }
-    } else if (project) {
+    if (project) {
       drawObjects(
         ctx,
         project,
@@ -170,9 +148,6 @@
         palette,
         canvas.editingTextId,
       );
-      const offset = machine.jobOffset;
-      if (offset && (offset.x !== 0 || offset.y !== 0))
-        drawJobGhost(ctx, project, offset, canvas.view, bed, palette);
       if (highlighted.size) drawObjectHighlight(ctx, project, highlighted, canvas.view, bed, palette);
       if (selectionBounds) {
         const box = selectionBox(bedRectToScreen(canvas.view, bed, selectionBounds));
@@ -213,8 +188,6 @@
     }
     if (canvas.measure) drawMeasure(ctx, canvas.view, bed, canvas.measure.from, canvas.measure.to, palette);
 
-    const head = machine.headPosition;
-    if (head && preview.scrub === null) drawLaserHead(ctx, bedToScreen(canvas.view, bed, head), palette);
     drawRulers(ctx, canvas.view, bed, palette, { width, height });
   }
 

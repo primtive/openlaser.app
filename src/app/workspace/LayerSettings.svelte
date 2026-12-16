@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { lineLimit } from 'libopenlaser/cam';
   import NumberField from '$lib/ui/NumberField.svelte';
   import Toggle from '$lib/ui/Toggle.svelte';
   import { DEFAULT_IMAGE_SETTINGS } from 'libopenlaser/cam';
@@ -15,34 +14,22 @@
     LineSettings,
   } from 'libopenlaser/project';
   import { editor } from '../state/editor.svelte';
-  import { machine } from '../state/machine.svelte';
   import { profiles } from '../state/profiles.svelte';
   import { withMode } from '../lib/layers';
-  import LaserSourcePicker from './LaserSourcePicker.svelte';
-  import MaterialPicker from './MaterialPicker.svelte';
-  import { activeAdapter } from '../machines/registry';
-  import { CO2_MIN_FIRING_PERCENT, speedFromUnit, speedToUnit } from '../lib/units';
+  import { speedFromUnit, speedToUnit } from '../lib/units';
 
   let { layer }: { layer: Layer } = $props();
 
   const line = $derived(layer.line ?? DEFAULT_LINE_SETTINGS);
   const fill = $derived(layer.fill ?? DEFAULT_FILL_SETTINGS);
   const image = $derived(layer.image ?? DEFAULT_IMAGE_SETTINGS);
-  const maxRate = $derived(
-    machine.limits?.maxRateX && machine.limits?.maxRateY
-      ? Math.min(machine.limits.maxRateX, machine.limits.maxRateY)
-      : 60000,
-  );
   const mismatched = $derived(
     editor.project?.objects.some((o) => o.layerId === layer.id && !layerAccepts(layer.mode, o.kind)) ?? false,
   );
 
   const speedUnit = $derived(profiles.active.speedUnit);
-  /** Scan settings steer a moving head; machines that draw one bitmap themselves have none. */
-  const scan = $derived(activeAdapter().capabilities.scanSettings);
-  const weakForTube = $derived(
-    profiles.active.laserType === 'co2' && layer.power > 0 && layer.power < CO2_MIN_FIRING_PERCENT,
-  );
+  const maxRate = 60000;
+  const scan = true;
 
   const MODE_HINTS: Record<LayerMode, string> = {
     line: 'Burns along the outlines: cuts and scores',
@@ -60,6 +47,7 @@
     { id: 'stucki', label: 'Stucki' },
     { id: 'ordered', label: 'Bayer 8×8' },
     { id: 'threshold', label: 'Threshold' },
+    { id: 'three-tone', label: 'Three-tone Stucki' },
     { id: 'grayscale', label: 'Grayscale' },
   ];
 
@@ -93,11 +81,7 @@
     {/each}
   </div>
 
-  <MaterialPicker {layer} />
 
-  {#if layer.mode === 'line' && profiles.active.controller === 'laserpecker'}
-    <p class="note" data-testid="line-limit">{lineLimit(profiles.active)}</p>
-  {/if}
   {#if mismatched}
     <p class="note">
       {layer.mode === 'image' ? 'Vectors on this layer are skipped.' : 'Images on this layer are skipped.'}
@@ -150,11 +134,6 @@
       step={1}
       onchange={(v, l) => set({ passes: v }, l, 'passes')}
     />
-    {#if weakForTube}
-      <p class="tube-hint" data-testid="co2-power-hint">
-        CO₂ tubes rarely fire below {CO2_MIN_FIRING_PERCENT}%.
-      </p>
-    {/if}
 
     {#if layer.mode === 'line'}
       <NumberField
@@ -347,7 +326,6 @@
     </div>
   {/if}
 
-  <LaserSourcePicker {layer} onchange={(id) => set({ laserSourceId: id }, false, 'source')} />
 
   {#if profiles.active.supportsAirAssist}
     <Toggle
@@ -372,12 +350,6 @@
     gap: 10px;
   }
 
-  .tube-hint {
-    grid-column: 1 / -1;
-    margin: -4px 0 0;
-    font-size: var(--ol-fs-sm);
-    color: var(--ol-hold);
-  }
 
   .toggles {
     display: flex;

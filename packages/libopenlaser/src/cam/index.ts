@@ -17,3 +17,6 @@ export {
   type JobEncoder,
 } from './encoders';
 export * from './laserpecker';
+
+export { layerToolpath } from './layers';
+export { layerJobObjects, outputLayers } from './objects';

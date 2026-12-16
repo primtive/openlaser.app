@@ -6,39 +6,29 @@
   import Redo2 from '@lucide/svelte/icons/redo-2';
   import Menu from '@lucide/svelte/icons/menu';
   import CircleHelp from '@lucide/svelte/icons/circle-help';
-  import FileCode from '@lucide/svelte/icons/file-code';
   import Logo from '$lib/ui/Logo.svelte';
   import GithubMark from '$lib/ui/GithubMark.svelte';
   import { REPO_URL } from '$lib/config/app';
   import { formatCombo } from '../lib/keys';
   import { editor } from '../state/editor.svelte';
-  import { activeAdapter, connectedAdapter, DEFAULT_ADAPTER } from '../machines/registry';
   import { session } from '../state/session.svelte';
   import { route } from '../state/route.svelte';
   import { ui } from '../state/ui.svelte';
   import * as actions from '../actions';
-  import ConnectButton from '../connect/ConnectButton.svelte';
 
   const saveState = $derived(
-    editor.gcode
-      ? 'G-code file'
-      : session.autosave === 'error'
-        ? 'Autosave failed'
+    session.autosave === 'error'
+        ? 'Save failed'
         : editor.dirty
           ? editor.fileName
             ? 'Unsaved changes'
             : session.autosave === 'pending'
               ? 'Saving…'
-              : 'Saved in browser'
+              : 'Saved'
           : 'Saved',
   );
 
   let editingName = $state(false);
-  /** An open G-code file exports as G-code, whatever the machine. */
-  const exportLabel = $derived(editor.gcode ? 'Export G-code' : activeAdapter().exportLabel);
-  /** The selected machine's first way in; G-code files go to the G-code machine. */
-  const live = $derived((editor.gcode ? DEFAULT_ADAPTER : activeAdapter()).live);
-
   function rename(event: Event) {
     const value = (event.currentTarget as HTMLInputElement).value.trim();
     editingName = false;
@@ -50,9 +40,8 @@
   const menu: Array<{ label: string; keys?: string; run: () => void; projectOnly?: boolean } | 'separator'> =
     [
       { label: 'New project', keys: 'Mod+N', run: () => actions.newProject() },
-      { label: 'Open project or G-code…', keys: 'Mod+O', run: () => actions.openFile() },
+      { label: 'Open project…', keys: 'Mod+O', run: () => actions.openFile() },
       { label: 'Save as…', keys: 'Mod+Shift+S', run: () => actions.saveProjectAs(), projectOnly: true },
-      { label: 'Send G-code file…', run: () => actions.openGcodeFile() },
       { label: 'Print template…', keys: 'Mod+P', run: () => actions.printDesign(), projectOnly: true },
       {
         label: 'Trace image…',
@@ -61,12 +50,9 @@
         projectOnly: true,
       },
       'separator',
-      { label: 'Machine profiles', run: () => (ui.profilesOpen = true) },
-      { label: 'Device settings ($$)', run: () => (ui.deviceSettingsOpen = true) },
       { label: 'Preferences', run: () => (ui.preferencesOpen = true) },
       { label: 'Keyboard shortcuts', keys: '?', run: () => (ui.shortcutsOpen = true) },
       'separator',
-      { label: 'Take the tour', run: () => (ui.tourOpen = true) },
       { label: 'About', run: () => route.go('about') },
       { label: 'Close project', run: () => actions.closeDocument() },
     ];
@@ -133,19 +119,16 @@
           {editor.project.name}
         </button>
       {/if}
-    {:else if editor.gcode}
-      <FileCode size={16} />
-      <span class="name static">{editor.gcode.name}</span>
     {/if}
-    <span class="save-state" class:warn={session.autosave === 'error'}>{saveState}</span>
+    <span class="save-state" title={session.error} class:warn={session.autosave === 'error'}>{saveState}</span>
   </div>
 
   <div class="group">
     <button
       type="button"
       class="icon-btn"
-      aria-label="Open project or G-code"
-      title="Open project or G-code ({formatCombo('Mod+O')})"
+      aria-label="Open project"
+      title="Open project ({formatCombo('Mod+O')})"
       onclick={() => actions.openFile()}
     >
       <FolderOpen size={18} />
@@ -202,19 +185,9 @@
       onclick={() => (editor.view = 'preview')}
       data-testid="view-preview">Preview</button
     >
+    <button type="button" aria-pressed={editor.view === 'raster'} onclick={() => editor.view = 'raster'}>Raster</button>
+    <button type="button" aria-pressed={editor.view === 'machine'} onclick={() => editor.view = 'machine'}>Machine</button>
   </div>
-  <button
-    type="button"
-    class="btn ghost"
-    onclick={() => actions.exportJob()}
-    title="{exportLabel} ({formatCombo('Mod+E')})"
-    data-testid="export-gcode"
-  >
-    {exportLabel}
-  </button>
-  {#if live && !connectedAdapter()}
-    <ConnectButton size="small" testid="topbar-connect" />
-  {/if}
   <button type="button" class="icon-btn" aria-label="Help" title="Help" onclick={() => route.go('help')}>
     <CircleHelp size={18} />
   </button>
