@@ -1,0 +1,1 @@
+SUBSYSTEM=="usb", DEVTYPE=="usb_device", ATTR{idVendor}=="9588", ATTR{idProduct}=="9899", GROUP="plugdev", MODE="0660"

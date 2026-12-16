@@ -8,3 +8,10 @@ playwright-report/
 .DS_Store
 *.log
 .vite/
+
+# InnoEngrave runtime
+.venv/
+__pycache__/
+.pytest_cache/
+backend/data/
+.env

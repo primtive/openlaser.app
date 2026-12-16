@@ -1,0 +1,6 @@
+laser.{args[0]} {
+    tls internal
+    reverse_proxy innoengrave-web:8080 {
+        flush_interval -1
+    }
+}

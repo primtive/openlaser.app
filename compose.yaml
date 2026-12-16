@@ -1,0 +1,40 @@
+services:
+  api:
+    build:
+      context: ./app
+      dockerfile: deploy/Dockerfile.api
+    container_name: innoengrave-api
+    user: "${INNO_UID:-1000}:${INNO_GID:-1000}"
+    environment:
+      INNO_DATA: /data
+      INNO_QR_DB: /qr-database/accounts.sqlite
+      INNO_WORKER_SOCKET: /worker/status.sock
+    volumes:
+      - ./data:/data
+      - ./run/status:/worker:ro
+      - qr-account-data:/qr-database:ro
+    networks: [private]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+  web:
+    build:
+      context: ./app
+      dockerfile: deploy/Dockerfile.web
+    container_name: innoengrave-web
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [private, web]
+    restart: unless-stopped
+networks:
+  private:
+  web:
+    external: true
+volumes:
+  qr-account-data:
+    external: true
+    name: "${INNO_QR_VOLUME:-qr-repeater_account-data}"

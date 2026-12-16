@@ -1,0 +1,27 @@
+[Unit]
+Description=InnoEngrave local JCZ worker
+After=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+User=alexey
+Group=alexey
+SupplementaryGroups=plugdev
+WorkingDirectory=/srv/innoengrave/app/backend
+Environment=INNO_DATA=/srv/innoengrave/data
+Environment=INNO_RUN=/srv/innoengrave/run
+Environment=INNO_MACHINE_PROFILE=/srv/innoengrave/config/machine.json
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/srv/innoengrave/worker-env/bin/alembic upgrade head
+ExecStart=/srv/innoengrave/worker-env/bin/python -m worker.service serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/innoengrave/data /srv/innoengrave/run
+ProtectHome=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
