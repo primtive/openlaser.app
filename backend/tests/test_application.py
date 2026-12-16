@@ -87,8 +87,19 @@ def test_queue_persists_artifacts_and_deduplicates(service):
     assert client.post("/api/jobs", json=payload).status_code == 201
     assert len(client.get("/api/jobs").json()) == 1
     assert client.get(path + "/preview").content == image.getvalue()
+    assert client.delete(path).status_code == 409
     assert client.post(path + "/cancel").json()["state"] == "cancelled"
-    assert client.post(path + "/duplicate").json()["state"] == "queued"
+    second = client.post(path + "/duplicate").json()
+    assert second["state"] == "queued"
+    sign_in(client, "other@example.test")
+    assert client.delete(path).status_code == 403
+    sign_in(client)
+    assert client.delete(path).status_code == 204
+    assert client.get(path).status_code == 404
+    assert client.get(path + "/preview").status_code == 404
+    assert client.post(path + "/duplicate").status_code == 404
+    assert client.get(f'/api/jobs/{second["id"]}/preview').content == image.getvalue()
+    assert [job["id"] for job in client.get("/api/jobs").json()] == [second["id"]]
     payload["operations"][0]["runs"][0]["points"][2] = 100
     assert client.post("/api/jobs", json=payload).status_code == 422
 

@@ -58,7 +58,10 @@ export function scanlineRuns(grid: BurnGrid, mapping: BedMapping, options: ScanO
     const ascending = forward === ds > 0;
     const cross = crossStart + (i + 0.5) * crossStep;
     const run = encodeLine(line, first, last, ascending, options.powerByLevel);
-    runs.push(toRun(run, s0, ds, cross, alongRows, options.overscan * travelSign));
+    runs.push({
+      ...toRun(run, s0, ds, cross, alongRows, options.overscan * travelSign),
+      scanPitch: Math.abs(crossStep),
+    });
   }
   return runs;
 }

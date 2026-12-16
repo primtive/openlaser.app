@@ -64,7 +64,12 @@ test('opens an original project with a bitmap thumbnail and shows versions insid
       const ctx = cv.getContext('2d')!;
       ctx.drawImage(image, 0, 0);
       const rgba = ctx.getImageData(0, 0, cv.width, cv.height).data;
-      return rgba.some((v, i) => i % 4 === 0 && v > 90);
+      let marked = false;
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (rgba[i] !== rgba[i + 1] || rgba[i] !== rgba[i + 2]) return false;
+        if (rgba[i] > 40) marked = true;
+      }
+      return marked;
     }),
   ).toBeTruthy();
   await tile.locator('.artwork').click();
@@ -98,4 +103,9 @@ test('reviews a portrait card, inspects the queue and follows a cancelled job in
   await queue.getByRole('button', { name: 'Cancel job' }).click();
   await expect(queue.locator('.details')).toContainText('Cancelled');
   await expect(queue.getByRole('button', { name: /^History/ })).toHaveAttribute('aria-pressed', 'true');
+  const id = await queue.locator('.job-id code').innerText();
+  await queue.getByRole('button', { name: 'Delete from history' }).click();
+  await queue.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByText('Job deleted', { exact: true })).toBeVisible();
+  expect((await page.request.get(`/api/jobs/${id}`)).status()).toBe(404);
 });

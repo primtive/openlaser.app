@@ -7,7 +7,8 @@ import { reportError } from '$lib/ui/errors';
 import { account } from '../engraving/account.svelte';
 import { api, readFile, upload, type CloudProject } from '../engraving/api';
 import { cardDimensions } from '../engraving/card';
-import { projectThumbnail, renderThumbnail } from '../lib/thumbnail';
+import { projectThumbnail } from '../lib/thumbnail';
+import { renderThumbnail } from '../lib/cam-client';
 import { editor } from './editor.svelte';
 
 export const AUTOSAVE_DELAY_MS = 2000;
@@ -84,7 +85,7 @@ class Session {
             asset_id,
             thumbnail_id,
             images,
-            settings: { ...project.card, thumbnail_version: thumbnail_id ? 2 : 0 },
+            settings: { ...project.card, thumbnail_version: thumbnail_id ? 3 : 0 },
             revision: previous?.revision ?? 0,
           },
         );

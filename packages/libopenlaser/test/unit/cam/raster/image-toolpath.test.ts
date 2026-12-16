@@ -80,7 +80,7 @@ describe('imageObjectToolpath', () => {
     );
     expect(warnings).toEqual([]);
     // Bed size 4 × 4 mm at 2 mm pixels → 2 × 2 grid. Top row centre at y = 20 + 4 − 1 = 23.
-    expect(runs).toEqual([{ points: [10, 23, 14, 23], power: [60] }]);
+    expect(runs).toEqual([{ points: [10, 23, 14, 23], power: [60], scanPitch: 2 }]);
   });
 
   it('never burns transparent pixels', () => {
@@ -90,7 +90,7 @@ describe('imageObjectToolpath', () => {
       layer({ dpi: 25.4, algorithm: 'threshold' }),
       source,
     );
-    expect(runs).toEqual([{ points: [2, 0.5, 4, 0.5], power: [60] }]);
+    expect(runs).toEqual([{ points: [2, 0.5, 4, 0.5], power: [60], scanPitch: 1 }]);
   });
 
   it('maps grayscale pixels to power and skips white', () => {
@@ -113,7 +113,7 @@ describe('imageObjectToolpath', () => {
       algorithm: 'atkinson' as const,
     };
     const { runs } = imageObjectToolpath(imageObject(3, 1), layer(settings), source);
-    expect(runs).toEqual([{ points: [0, 0.5, 1, 0.5, 2, 0.5, 3, 0.5], power: [60, 0, 60] }]);
+    expect(runs).toEqual([{ points: [0, 0.5, 1, 0.5, 2, 0.5, 3, 0.5], power: [60, 0, 60], scanPitch: 1 }]);
   });
 
   it('returns nothing for degenerate sizes', () => {

@@ -4,6 +4,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import Copy from '@lucide/svelte/icons/copy';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
   import Repeat2 from '@lucide/svelte/icons/repeat-2';
   import ImageIcon from '@lucide/svelte/icons/image';
   import XCircle from '@lucide/svelte/icons/circle-x';
@@ -37,6 +38,7 @@
   let selected = $state('');
   let error = $state('');
   let busy = $state(false);
+  let pendingDelete = $state('');
   let loaded = $state(false);
   let observedFocus = '';
   let failedImages = $state<Record<string, boolean>>({});
@@ -104,6 +106,23 @@
     }
   }
 
+  async function deleteJob(target: Job) {
+    if (busy) return;
+    busy = true;
+    try {
+      error = '';
+      await api(`/jobs/${target.id}`, 'DELETE');
+      jobs = jobs.filter((row) => row.id !== target.id);
+      selected = '';
+      pendingDelete = '';
+      toast.success(tr('Job deleted', 'Задание удалено'));
+    } catch (e) {
+      error = (e as Error).message;
+    } finally {
+      busy = false;
+    }
+  }
+
   async function copy(id: string) {
     try {
       await navigator.clipboard.writeText(id);
@@ -156,7 +175,10 @@
             class="row"
             class:chosen={job?.id === item.id}
             aria-pressed={job?.id === item.id}
-            onclick={() => (selected = item.id)}
+            onclick={() => {
+              selected = item.id;
+              pendingDelete = '';
+            }}
           >
             <span class="thumb">{@render artwork(item)}</span>
             <span class="caption">
@@ -264,7 +286,25 @@
               ><Repeat2 size={17} />{tr('Queue again', 'Поставить в очередь снова')}</button
             >
           {/if}
+          {#if tab === 'history' && job.owner_id === account.user?.id && ['completed', 'failed', 'cancelled'].includes(job.state) && pendingDelete !== job.id}
+            <button class="btn ghost danger" disabled={busy} onclick={() => (pendingDelete = job!.id)}>
+              <Trash2 size={16} />{tr('Delete from history', 'Удалить из истории')}
+            </button>
+          {/if}
         </div>
+        {#if pendingDelete === job.id}
+          <div class="delete-confirm">
+            <p>{tr(`Delete “${job.name}” permanently?`, `Удалить «${job.name}» навсегда?`)}</p>
+            <div class="buttons">
+              <button class="btn ghost" disabled={busy} onclick={() => (pendingDelete = '')}
+                >{t('Cancel')}</button
+              >
+              <button class="btn signal" disabled={busy} onclick={() => deleteJob(job!)}
+                >{tr('Delete permanently', 'Удалить навсегда')}</button
+              >
+            </div>
+          </div>
+        {/if}
       </section>
     {:else}
       <div class="empty desktop">
@@ -468,7 +508,18 @@
     margin: 4px 0;
     gap: 12px;
   }
+  .delete-confirm {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--ol-border);
+    border-radius: var(--ol-radius-md);
+  }
+  .buttons .danger:hover {
+    color: var(--ol-stop);
+  }
   .buttons {
+    flex-wrap: wrap;
     justify-content: flex-end;
   }
   @media (max-width: 690px) {

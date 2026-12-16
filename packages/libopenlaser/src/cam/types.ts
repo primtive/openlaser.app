@@ -17,6 +17,8 @@ export interface ToolpathRun {
   /** Interleaved x,y in bed mm: x0,y0,x1,y1,… */
   points: number[];
   power: number | number[];
+  /** Scan track spacing in mm, for preview coverage. */
+  scanPitch?: number;
 }
 
 export interface Toolpath {

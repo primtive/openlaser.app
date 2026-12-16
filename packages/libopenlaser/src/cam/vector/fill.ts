@@ -75,7 +75,7 @@ function scanRuns(
         const p = fromScanFrame(u, scanline.v, cos, sin);
         points.push(p.x, p.y);
       }
-      runs.push({ points, power: compactPower(run.power) });
+      runs.push({ points, power: compactPower(run.power), scanPitch: settings.interval });
     }
   });
   return runs;

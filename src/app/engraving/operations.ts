@@ -10,13 +10,12 @@ import type { Project } from 'libopenlaser/project';
 import type { Vec2 } from 'libopenlaser/geometry';
 import { cardDimensions } from './card';
 
-export type Run = { points: number[]; power: number };
+export type Run = { points: number[]; power: number; scanPitch?: number };
 export type Operation = {
   layer: string;
   kind: 'line' | 'fill' | 'image';
   speed: number;
   frequency: number;
-  maxPower: number;
   runs: Run[];
 };
 
@@ -103,7 +102,8 @@ export function prepareOperations(project: Project, assets: Map<string, RasterSo
         ) {
           previous.points.push(points[2], points[3]);
         } else {
-          previous = { power, points };
+          previous =
+            run.scanPitch === undefined ? { power, points } : { power, points, scanPitch: run.scanPitch };
           runs.push(previous);
         }
         position = { x: x2, y: y2 };
@@ -115,7 +115,6 @@ export function prepareOperations(project: Project, assets: Map<string, RasterSo
         kind: layer.mode,
         speed: toolpath.feed / 60,
         frequency,
-        maxPower: layer.power,
         runs,
       });
   }

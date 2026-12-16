@@ -27,7 +27,7 @@ const grid = (rows: number[][]) => ({
 describe('scanlineRuns', () => {
   it('run-length encodes equal power and trims blank ends', () => {
     const runs = scanlineRuns(grid([[0, 255, 255, 0, 255, 0, 0]]), mappingFor(1), options());
-    expect(runs).toEqual([{ points: [1, 0.5, 3, 0.5, 4, 0.5, 5, 0.5], power: [80, 0, 80] }]);
+    expect(runs).toEqual([{ points: [1, 0.5, 3, 0.5, 4, 0.5, 5, 0.5], power: [80, 0, 80], scanPitch: 1 }]);
   });
 
   it('skips fully blank rows and places rows at pixel centers', () => {
@@ -37,7 +37,7 @@ describe('scanlineRuns', () => {
 
   it('adds power-0 overscan past the first and last burned pixel', () => {
     const runs = scanlineRuns(grid([[0, 255, 255, 0]]), mappingFor(1), options({ overscan: 2 }));
-    expect(runs[0]).toEqual({ points: [-1, 0.5, 1, 0.5, 3, 0.5, 5, 0.5], power: [0, 80, 0] });
+    expect(runs[0]).toEqual({ points: [-1, 0.5, 1, 0.5, 3, 0.5, 5, 0.5], power: [0, 80, 0], scanPitch: 1 });
   });
 
   it('alternates direction on consecutive burned rows when bidirectional', () => {
@@ -49,9 +49,9 @@ describe('scanlineRuns', () => {
     ];
     const runs = scanlineRuns(grid(levels), mappingFor(4), options({ bidirectional: true, overscan: 1 }));
     expect(runs).toEqual([
-      { points: [-1, 3.5, 0, 3.5, 2, 3.5, 3, 3.5], power: [0, 80, 0] },
-      { points: [4, 1.5, 3, 1.5, 1, 1.5, 0, 1.5], power: [0, 80, 0] },
-      { points: [-1, 0.5, 0, 0.5, 1, 0.5, 2, 0.5], power: [0, 80, 0] },
+      { points: [-1, 3.5, 0, 3.5, 2, 3.5, 3, 3.5], power: [0, 80, 0], scanPitch: 1 },
+      { points: [4, 1.5, 3, 1.5, 1, 1.5, 0, 1.5], power: [0, 80, 0], scanPitch: 1 },
+      { points: [-1, 0.5, 0, 0.5, 1, 0.5, 2, 0.5], power: [0, 80, 0], scanPitch: 1 },
     ]);
   });
 
@@ -76,9 +76,9 @@ describe('scanlineRuns', () => {
     const runs = scanlineRuns(grid(levels), mappingFor(3), options({ scanAngle: 90, bidirectional: true }));
     expect(runs).toEqual([
       // Column 0 burns rows 0–1 (bed y 3 down to 1); first run travels +Y.
-      { points: [0.5, 1, 0.5, 3], power: [80] },
+      { points: [0.5, 1, 0.5, 3], power: [80], scanPitch: 1 },
       // Column 1 burns rows 1–2 (bed y 2 down to 0); second run travels −Y.
-      { points: [1.5, 2, 1.5, 0], power: [80] },
+      { points: [1.5, 2, 1.5, 0], power: [80], scanPitch: 1 },
     ]);
   });
 
@@ -97,6 +97,10 @@ describe('scanlineRuns', () => {
       options({ powerByLevel: Float64Array.from({ length: 256 }, (_, i) => i) }),
     );
     // Pixel 2 (power 128) is at bed x 7..8, pixel 0 (power 255) at 9..10.
-    expect(runs[0]).toEqual({ points: [7, 0.5, 8, 0.5, 9, 0.5, 10, 0.5], power: [128, 0, 255] });
+    expect(runs[0]).toEqual({
+      points: [7, 0.5, 8, 0.5, 9, 0.5, 10, 0.5],
+      power: [128, 0, 255],
+      scanPitch: 1,
+    });
   });
 });

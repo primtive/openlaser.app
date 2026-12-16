@@ -419,6 +419,7 @@ export const russian: Record<string, string> = {
   'B&W': 'Ч/Б',
 };
 export const english: Record<string, string> = {
+  'Удалить можно только задание из истории': 'Only jobs in history can be deleted.',
   'Требуется вход': 'Sign in required',
   'Сессия истекла': 'Session expired',
   'Вход временно недоступен. База QR Repeater не отвечает.':

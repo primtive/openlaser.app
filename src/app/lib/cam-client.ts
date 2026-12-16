@@ -9,6 +9,7 @@ import type {
   DitherResult,
   WorkerRequest,
   WorkerResponse,
+  ThumbnailRequest,
 } from '$lib/workers/protocol';
 import CamWorker from '$lib/workers/cam.worker.ts?worker';
 
@@ -81,4 +82,16 @@ export function compileInWorker(request: Omit<CompileRequest, 'type' | 'id'>): P
 
 export function ditherInWorker(request: Omit<DitherRequest, 'type' | 'id'>): Promise<DitherResult> {
   return previewChannel.request<DitherResult>({ type: 'dither', ...request });
+}
+
+const thumbnailChannel = new WorkerChannel();
+let pendingThumbnail = Promise.resolve();
+
+export function renderThumbnail(project: ThumbnailRequest['project']): Promise<Blob> {
+  const task = pendingThumbnail.then(() => thumbnailChannel.request<Blob>({ type: 'thumbnail', project }));
+  pendingThumbnail = task.then(
+    () => {},
+    () => {},
+  );
+  return task;
 }

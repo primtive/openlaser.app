@@ -31,6 +31,8 @@ DEFAULT_SETTINGS = {"width": 86, "height": 54, "dpi": 600, "speed": 200, "power"
                                     "trapezoid": [-0.003, 0.002]}}
 machine = {"state": "unknown", "detail": "Ожидание USB-воркера"}
 subscribers: set[asyncio.Queue] = set()
+history_revision = 0
+TERMINAL_JOBS = ("completed", "failed", "cancelled")
 
 
 def publish():
@@ -506,6 +508,43 @@ async def job_cancel(job_id: str, user: User):
         return get_job(db, job_id)
 
 
+@app.delete("/api/jobs/{job_id}", status_code=204)
+async def delete_history_job(job_id: str, user: User):
+    global history_revision
+    with engine.begin() as db:
+        job = get_job(db, job_id)
+        owner(job, user)
+        if job["state"] not in TERMINAL_JOBS:
+            problem(409, "Удалить можно только задание из истории")
+        manifest = db.execute(select(artifacts.c.asset_id).where(
+            artifacts.c.job_id == job_id, artifacts.c.kind == "manifest")).scalar()
+        db.execute(delete(job_events).where(job_events.c.job_id == job_id))
+        db.execute(delete(artifacts).where(artifacts.c.job_id == job_id))
+        db.execute(delete(jobs).where(jobs.c.id == job_id))
+
+        # Keep uploaded preview bytes in the shared pool for other jobs and pending uploads.
+        # The generated manifest, which includes the job ID, can be removed if unreferenced.
+        removed_manifest = None
+        if manifest:
+            removed_manifest = db.execute(delete(assets).where(
+                assets.c.id == manifest,
+                ~select(artifacts.c.job_id).where(artifacts.c.asset_id == manifest).exists(),
+                ~select(project_assets.c.project_id).where(project_assets.c.asset_id == manifest).exists(),
+                ~select(versions.c.project_id).where(or_(versions.c.asset_id == manifest,
+                                                       versions.c.thumbnail_id == manifest)).exists(),
+            ).returning(assets.c.id)).scalar()
+
+    history_revision += 1
+    publish()
+    if removed_manifest:
+        try:
+            path_for(removed_manifest).unlink(missing_ok=True)
+        except OSError:
+            import logging
+            logging.getLogger(__name__).exception("Could not remove deleted job's manifest")
+    return Response(status_code=204)
+
+
 @app.get("/api/machine/status")
 def machine_status(user: User):
     return machine
@@ -529,7 +568,7 @@ async def events(request: Request, user: User):
             while not await request.is_disconnected():
                 with engine.connect() as db:
                     sequence = db.execute(select(func.max(job_events.c.id))).scalar()
-                snapshot = {"machine": machine, "jobs_revision": sequence}
+                snapshot = {"machine": machine, "jobs_revision": sequence, "history_revision": history_revision}
                 encoded = json.dumps(snapshot, ensure_ascii=False)
                 if encoded != last:
                     yield f"event: state\ndata: {encoded}\n\n"
