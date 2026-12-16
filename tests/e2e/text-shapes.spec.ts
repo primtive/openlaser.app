@@ -166,7 +166,11 @@ test('edits text in place on the bed', async ({ page }) => {
 
   // Double-click works too, and the editor sits over the text.
   await expect.poll(async () => Number(await page.getByTestId('sel-w').inputValue())).toBeGreaterThan(20);
-  await page.mouse.dblclick(at.x + 25, at.y + 22);
+  const read = async (id: string) => Number(await page.getByTestId(id).inputValue());
+  const x = (await read('sel-x')) + (await read('sel-w')) / 2;
+  const y = (await read('sel-y')) + (await read('sel-h')) / 2;
+  const z = Math.min((box.width - 80) / 86, (box.height - 80) / 54);
+  await page.mouse.dblclick(box.x + box.width / 2 + (x - 43) * z, box.y + box.height / 2 - (y - 27) * z);
   await expect(editor).toBeFocused();
   const overlay = (await editor.boundingBox())!;
   expect(Math.abs(overlay.x - at.x)).toBeLessThan(12);
