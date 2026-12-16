@@ -545,3 +545,25 @@ async def events(request: Request, user: User):
             subscribers.discard(queue)
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"})
+
+
+@app.post("/api/jobs/{job_id}/duplicate", status_code=201)
+async def duplicate_job(job_id: str, user: User):
+    with engine.begin() as db:
+        old = get_job(db, job_id)
+        old_artifacts = dict(db.execute(select(artifacts.c.kind, artifacts.c.asset_id)
+                                        .where(artifacts.c.job_id == job_id)).tuples().all())
+        new_id = key()
+        manifest = json.loads(path_for(old_artifacts["manifest"]).read_bytes())
+        manifest["id"] = new_id
+        digest = stash(db, json.dumps(manifest, separators=(",", ":")).encode())
+        position = select(func.coalesce(func.max(jobs.c.position), 0) + 1).scalar_subquery()
+        db.execute(insert(jobs).values(
+            **{k: old[k] for k in ("name", "width", "height", "project_id", "preset", "settings")},
+            id=new_id, state="queued", owner_id=user["id"], created=timestamp(), position=position))
+        db.execute(insert(artifacts), [{"job_id": new_id, "kind": kind, "asset_id": value}
+                                      for kind, value in (("manifest", digest), ("preview", old_artifacts["preview"]))])
+        record_event(db, new_id, "queued")
+        result = get_job(db, new_id)
+    publish()
+    return result

@@ -1,0 +1,30 @@
+{
+  "name": "Lassard F254",
+  "field_mm": 175,
+  "verified_for_emission": false,
+  "correction_file": "",
+  "flip_x": true,
+  "flip_y": false,
+  "swap_xy": true,
+  "source": "fiber",
+  "delay_jump_short": 8,
+  "delay_jump_long": 8,
+  "delay_laser_on": 100,
+  "delay_laser_off": 100,
+  "delay_polygon": 100,
+  "delay_end": 300,
+  "delay_openmo": 8,
+  "first_pulse_killer": 200,
+  "pwm_pulse_width": 125,
+  "pwm_half_period": 125,
+  "standby_param_1": 2000,
+  "standby_param_2": 20,
+  "timing_mode": 1,
+  "delay_mode": 1,
+  "laser_mode": 1,
+  "control_mode": 0,
+  "default_rapid_speed": 2000,
+  "observed_gburn_correction": {
+    "scale": [0.844, 0.778], "bulge": [0.053, -0.024], "trapezoid": [-0.003, 0.002]
+  }
+}
