@@ -109,3 +109,41 @@ test('reviews a portrait card, inspects the queue and follows a cancelled job in
   await expect(page.getByText('Job deleted', { exact: true })).toBeVisible();
   expect((await page.request.get(`/api/jobs/${id}`)).status()).toBe(404);
 });
+
+test('restores pages through browser history and direct links', async ({ page }) => {
+  await prepare(page);
+  await newProject(page);
+  await page.getByTestId('project-name').click();
+  await page.getByLabel('Project name').fill('Navigation test');
+  await page.getByLabel('Project name').press('Enter');
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/editor\/[\w-]+$/);
+  const projectUrl = page.url();
+
+  await page.goBack();
+  await expect(page.getByTestId('project-library')).toBeVisible();
+  await page.goForward();
+  await expect(page.getByTestId('project-name')).toHaveText('Navigation test');
+
+  await page.keyboard.press('F1');
+  await expect(page).toHaveURL(/\/help$/);
+  await page.goBack();
+  await expect(page.getByTestId('workspace')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Queue', exact: true }).click();
+  await expect(page).toHaveURL(/\/queue$/);
+  await expect(page.getByRole('dialog', { name: 'Print queue' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog', { name: 'Print queue' })).toBeHidden();
+  await page.goForward();
+  await expect(page.getByRole('dialog', { name: 'Print queue' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(projectUrl);
+
+  await page.reload();
+  await expect(page.getByTestId('project-name')).toHaveText('Navigation test');
+  await page.goto('/queue');
+  await expect(page.getByRole('dialog', { name: 'Print queue' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('project-library')).toBeVisible();
+});

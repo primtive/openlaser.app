@@ -11,14 +11,12 @@
   import { api, upload, type Job } from './api';
   import { cardDimensions } from './card';
   import MachineStatus from './MachineStatus.svelte';
-  import Queue from './Queue.svelte';
+  import { route } from '../state/route.svelte';
 
-  let queue = $state(false);
   let review = $state(false);
   let busy = $state(false);
   let error = $state('');
   let url = $state('');
-  let focusId = $state<string>();
   let retry: { project: typeof editor.project; id: string } | null = null;
   const card = $derived(cardDimensions(editor.project));
   $effect(() => {
@@ -72,8 +70,7 @@
       });
       retry = null;
       review = false;
-      focusId = job.id;
-      queue = true;
+      route.go('queue', job.id);
       toast.success(tr('Job added to the queue', 'Задание добавлено в очередь'));
     } catch (e) {
       error = (e as Error).message;
@@ -86,7 +83,7 @@
 <section class="controls">
   <div class="identity"><MachineStatus /><span title={account.user?.email}>{account.user?.name}</span></div>
   <div class="actions">
-    <button class="btn" onclick={() => (queue = true)}
+    <button class="btn" onclick={() => route.go('queue')}
       ><ListOrdered size={16} />{tr('Queue', 'Очередь')}</button
     >
     <button class="btn signal" disabled={busy || preview.compiling} onclick={prepare}
@@ -119,7 +116,6 @@
     >
   {/snippet}
 </Dialog>
-<Queue bind:open={queue} {focusId} />
 
 <style>
   .controls {

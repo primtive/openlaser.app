@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
   import ErrorBoundary from '$lib/ui/ErrorBoundary.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
@@ -10,6 +10,9 @@
   import Workspace from './workspace/Workspace.svelte';
   import Library from './engraving/Library.svelte';
   import Login from './engraving/Login.svelte';
+  import Queue from './engraving/Queue.svelte';
+  import { tr } from '$lib/i18n';
+  import { toast } from '$lib/ui/toasts.svelte';
   import { account } from './engraving/account.svelte';
   import { api, ApiError, type User } from './engraving/api';
   import { editor } from './state/editor.svelte';
@@ -23,6 +26,33 @@
 
   let ready = $state(false);
   let startupError = $state('');
+  const editorVisible = $derived(
+    !!route.projectId && (route.projectId === editor.project?.id || route.projectId === session.cloud?.id),
+  );
+
+  $effect(() => {
+    const id = route.projectId;
+    if (!account.user) {
+      editor.close();
+      session.cloud = null;
+      return;
+    }
+    if (!id || untrack(() => editorVisible)) return;
+
+    let active = true;
+    const isCurrent = () => active && route.projectId === id;
+    void (async () => {
+      await session.flush();
+      if (isCurrent()) await session.openById(id, isCurrent);
+    })().catch(() => {
+      if (!isCurrent()) return;
+      toast.error(tr('Could not open the project.', 'Не удалось открыть проект.'));
+      route.library(true);
+    });
+    return () => {
+      active = false;
+    };
+  });
 
   $effect(() => {
     const theme = preferences.value.theme;
@@ -37,7 +67,7 @@
   });
 
   $effect(() => {
-    document.title = editor.project ? `${editor.project.name} · InnoEngrave` : 'InnoEngrave';
+    document.title = editorVisible && editor.project ? `${editor.project.name} · InnoEngrave` : 'InnoEngrave';
   });
 
   $effect(() => {
@@ -56,10 +86,6 @@
       void preferences.load();
       try {
         account.user = await api<User>('/auth/me');
-        if (sessionStorage.getItem('innoengrave.working') === '1') {
-          const restored = await session.restorable();
-          if (restored) editor.open(restored);
-        }
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 401)) startupError = (e as Error).message;
       } finally {
@@ -67,22 +93,29 @@
       }
     })();
   });
-
-  $effect(() => {
-    if (ready) sessionStorage.setItem('innoengrave.working', editor.project ? '1' : '0');
-  });
 </script>
 
 {#if ready}
   {#if !account.user}
     <Login {startupError} />
   {:else}
-    <div class="app" hidden={route.page !== 'app'}>
+    <div class="app" hidden={route.overlay === 'help' || route.overlay === 'about'}>
       <ErrorBoundary name="InnoEngrave">
-        {#if editor.hasDocument}<Workspace />{:else}<Library />{/if}
+        {#if editorVisible}<Workspace />
+        {:else if route.projectId}<p role="status">{tr('Opening project…', 'Открываем проект…')}</p>
+        {:else}<Library />{/if}
       </ErrorBoundary>
     </div>
-    {#if route.page === 'help'}<HelpPage />{:else if route.page === 'about'}<AboutPage />{/if}
+    {#if route.overlay === 'help'}<HelpPage />{:else if route.overlay === 'about'}<AboutPage />{/if}
+    <Queue
+      bind:open={
+        () => route.overlay === 'queue',
+        (open) => {
+          if (!open) route.dismiss();
+        }
+      }
+      focusId={route.jobId}
+    />
     <ErrorBoundary name="Dialogs"><Dialogs /></ErrorBoundary>
     <DropZone />
     <PrintSheet />

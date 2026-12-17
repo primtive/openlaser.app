@@ -12,11 +12,10 @@
   import { date, t, tr } from '$lib/i18n';
   import { confirm } from '$lib/ui/confirm.svelte';
   import * as actions from '../actions';
-  import { session } from '../state/session.svelte';
+  import { route } from '../state/route.svelte';
   import { ui } from '../state/ui.svelte';
   import { account } from './account.svelte';
   import { api, type CloudProject } from './api';
-  import Queue from './Queue.svelte';
   import MachineStatus from './MachineStatus.svelte';
   import ProjectArtwork from './ProjectArtwork.svelte';
 
@@ -25,7 +24,6 @@
   let projects = $state.raw<CloudProject[]>([]);
   let loaded = $state(false);
   let error = $state('');
-  let queue = $state(false);
   let active = $state('');
 
   async function refresh(params = new URLSearchParams({ scope, q: search })) {
@@ -78,7 +76,7 @@
     <div class="brand"><Logo size={27} wordmark={false} /><strong>InnoEngrave</strong></div>
     <div class="account">
       <MachineStatus />
-      <button type="button" class="btn ghost queue" onclick={() => (queue = true)}>
+      <button type="button" class="btn ghost queue" onclick={() => route.go('queue')}>
         <ListOrdered size={16} />{tr('Print queue', 'Очередь печати')}
       </button>
       <span class="person" title={account.user?.email}>{account.user?.name}</span>
@@ -145,17 +143,15 @@
           <button
             class="artwork"
             aria-label={row.name}
-            onclick={() => run(row.id, () => session.openCloud(row))}
+            onclick={() => route.openProject(row.id)}
             disabled={active === row.id}
           >
             <ProjectArtwork project={row} />
           </button>
           <div class="summary">
             <div class="metadata">
-              <button
-                class="project-name"
-                title={row.name}
-                onclick={() => run(row.id, () => session.openCloud(row))}>{row.name}</button
+              <button class="project-name" title={row.name} onclick={() => route.openProject(row.id)}
+                >{row.name}</button
               >
               <p title={row.author}>
                 {row.author} <span aria-hidden="true">·</span>
@@ -171,7 +167,7 @@
                 aria-label={tr('Duplicate', 'Создать копию')}
                 onclick={() =>
                   run(row.id, async () =>
-                    session.openCloud(await api<CloudProject>(`/projects/${row.id}/duplicate`, 'POST')),
+                    route.openProject((await api<CloudProject>(`/projects/${row.id}/duplicate`, 'POST')).id),
                   )}><Copy size={15} /></button
               >
               {#if row.owner_id === account.user?.id}
@@ -203,7 +199,6 @@
     </div>
   </main>
 </div>
-<Queue bind:open={queue} />
 
 <style>
   .library {

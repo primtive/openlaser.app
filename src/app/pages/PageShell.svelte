@@ -12,7 +12,7 @@
 
 <div class="page" data-testid="page-{title.toLowerCase()}">
   <header>
-    <button type="button" class="btn ghost" onclick={() => route.go('app')}
+    <button type="button" class="btn ghost" onclick={() => route.dismiss()}
       ><ArrowLeft size={16} />{T('Back')}</button
     >
     <Logo size={28} />

@@ -38,6 +38,7 @@ import { canvas } from './state/canvas.svelte';
 import { editor } from './state/editor.svelte';
 import { preview } from './state/preview.svelte';
 import { profiles } from './state/profiles.svelte';
+import { route } from './state/route.svelte';
 import { session } from './state/session.svelte';
 import { currentBed } from './state/work-area';
 import { ui } from './state/ui.svelte';
@@ -51,6 +52,7 @@ function bedFrame() {
 export function newProject(name?: string): void {
   if (editor.project) void session.flush();
   editor.newProject(profiles.active.id, name ?? t('Untitled'));
+  route.openProject(editor.project!.id);
   session.cloud = null;
   preview.reset();
   canvas.fit(bedFrame());
@@ -58,9 +60,7 @@ export function newProject(name?: string): void {
 
 export function closeDocument(): void {
   if (editor.project) void session.flush();
-  editor.close();
-  preview.reset();
-  void session.rememberOpen(null);
+  route.library();
 }
 
 export async function openFile(): Promise<void> {
@@ -80,10 +80,12 @@ export async function openFile(): Promise<void> {
 async function openProjectFromFile(file: File, handle?: FileSystemFileHandle): Promise<void> {
   const project = await deserializeProject(new Uint8Array(await file.arrayBuffer()));
   if (editor.project) await session.flush();
-  editor.open({ ...project, id: makeId() }, { name: file.name, handle: handle ?? null });
+  const id = makeId();
+  editor.open({ ...project, id }, { name: file.name, handle: handle ?? null });
   session.cloud = null;
   preview.reset();
   canvas.fit(bedFrame());
+  route.openProject(id);
   await session.flush();
   toast.success(tr(`Opened ${project.name}`, `Открыт проект «${project.name}»`));
 }

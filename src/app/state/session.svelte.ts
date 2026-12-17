@@ -10,6 +10,7 @@ import { cardDimensions } from '../engraving/card';
 import { projectThumbnail } from '../lib/thumbnail';
 import { renderThumbnail } from '../lib/cam-client';
 import { editor } from './editor.svelte';
+import { route } from './route.svelte';
 
 export const AUTOSAVE_DELAY_MS = 2000;
 
@@ -94,6 +95,7 @@ class Session {
         this.lastSaved = project;
         if (editor.project?.id === project.id) {
           this.cloud = cloud;
+          route.useSavedId(project.id, cloud.id);
           this.autosave = project === editor.project ? 'saved' : 'pending';
           this.error = '';
         }
@@ -106,7 +108,7 @@ class Session {
     return this.chain;
   }
 
-  async openCloud(source: CloudProject, savePrevious = true) {
+  async openCloud(source: CloudProject, savePrevious = true, isCurrent = () => true) {
     const row = $state.snapshot(source);
     if (savePrevious) await this.flush();
     const project = {
@@ -114,6 +116,7 @@ class Session {
       id: row.id,
       name: row.name,
     };
+    if (!isCurrent()) return;
     this.cloud = row;
     this.cloudByProject.set(project.id, row);
     this.markSaved(project);
@@ -144,23 +147,26 @@ class Session {
     if (editor.project?.id === project.id) await setSetting(`open:${userId}`, project.id);
   }
 
-  async rememberOpen(id: Id | null) {
+  async openById(id: Id, isCurrent: () => boolean) {
     const userId = account.user?.id;
-    if (userId) await setSetting(`open:${userId}`, id);
-    if (!id) this.cloud = null;
-  }
-
-  async restorable() {
-    const userId = account.user?.id;
-    const id = await getSetting<Id>(`open:${userId}`);
-    if (!id) return;
-    const row = await getSetting<CloudProject>(`project:${userId}:${id}`);
-    this.cloud = row ?? null;
-    if (row) this.cloudByProject.set(id, row);
-    const draft = (await loadLocalProject(`${userId}:${id}`)) ?? (await loadLocalProject(id));
-    const project = draft ? { ...draft, id } : undefined;
-    if (project && row && project.updatedAt <= row.modified) this.markSaved(project);
-    return project;
+    if (!userId) return;
+    const lastId = await getSetting<Id>(`open:${userId}`);
+    const lastRow = lastId && (await getSetting<CloudProject>(`project:${userId}:${lastId}`));
+    const draftId = lastId && lastRow && lastRow.id === id ? lastId : id;
+    const row = await getSetting<CloudProject>(`project:${userId}:${draftId}`);
+    const draft = await loadLocalProject(`${userId}:${draftId}`);
+    if (!isCurrent()) return;
+    if (draft && (!row || draft.updatedAt > row.modified)) {
+      const project = { ...draft, id: draftId };
+      this.cloud = row ?? null;
+      if (row) this.cloudByProject.set(draftId, row);
+      preview.reset();
+      editor.open(project);
+      if (row) route.useSavedId(id, row.id);
+      return;
+    }
+    await this.openCloud(await api<CloudProject>(`/projects/${row?.id ?? id}`), false, isCurrent);
+    if (row && isCurrent()) route.useSavedId(id, row.id);
   }
 
   markSaved(project: Project) {

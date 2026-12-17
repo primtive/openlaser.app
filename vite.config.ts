@@ -7,8 +7,6 @@ import pkg from './package.json' with { type: 'json' };
 const PORT = 5190;
 
 export default defineConfig(({ mode }) => ({
-  // Relative base so the same build runs from a GitHub Pages project path or a custom domain.
-  base: './',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
